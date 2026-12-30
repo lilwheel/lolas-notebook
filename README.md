@@ -16,7 +16,12 @@ A small, free web app. People ask a question, shuffle a floating deck, draw a ta
 read what Lola wrote about it. The first card of each day can be kept in her notebook, *Mga
 kwento ni Lola*, until all 22 are there.
 
-This folder is a **finished plan, not a started project**. No app code exists yet.
+The app is built and works on this computer. The unticked steps below are what's left.
+
+- `npm install` once, then `npm run dev` to work on it.
+- `npm run check` runs every check and makes the finished version in dist/.
+- `npm run phone` opens the finished version to phones on the same Wi-Fi.
+- `npm run content` remakes the card words after docs/card-text.md changes.
 
 ## How to guide Ceej
 
@@ -42,7 +47,7 @@ plan wins. Tick these off here as you go, so the next session knows where to car
 - [x] **1. Ask A1** (below).
 - [x] **2. Plan.** Play the mock-up in a browser. Write a short plan in plain words.
       **STOP: he approves it.**
-- [ ] **3. Build**, in the order the plan sets.
+- [x] **3. Build**, in the order the plan sets.
 - [ ] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
       **STOP: ask A2 and A3.**
 - [ ] **5. Lola's words.** **STOP: ask A4.**
@@ -86,6 +91,9 @@ If GitHub asks him to sign in, he does that himself, in the browser.
 | docs/card-stories.md | The longer history, and the sources behind it |
 | docs/reversed-cards.md | Research for a later phase. **Don't build it now** |
 | art/cards/ | 22 cards and the card back, 64 x 112 each |
+| art/notebook/ | Stand-ins for the notebook cover, open notebook and app icon |
+| src/ | The app: rules/, content/, picture/ and ui/ are kept apart. ritual.ts joins them |
+| scripts/, tests/ | Makes the content file and the icons, and checks everything |
 | fonts/ | Alegreya and Kalam, with their open licences |
 | for-ceej/ | Three pages he can draw on. Never goes to GitHub |
 
