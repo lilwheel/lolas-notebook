@@ -1,4 +1,4 @@
-// What the daily card and a reading share: press and hold, let go, cut, choose a pile, turn its card.
+// What the daily card and a reading share: press and hold, let go, cut, put the piles in order, turn the top card.
 import { topOfPile } from './picture/air.ts';
 import type { Box } from './picture/motes.ts';
 import type { Scene, Shown } from './picture/scene.ts';
@@ -8,7 +8,7 @@ import { setPixelSize } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
 
 export type Pile = 0 | 1 | 2;
-export type Step = 'busy' | 'ask' | 'rest' | 'shuffle' | 'cut' | 'turn' | 'read' | 'book' | 'up' | 'done';
+export type Step = 'busy' | 'ask' | 'rest' | 'shuffle' | 'cut' | 'turn' | 'read' | 'book' | 'draw' | 'up' | 'done';
 
 /** The mode being played. It decides which card it is, and what happens once it's turned. */
 export interface Mode {
@@ -16,13 +16,16 @@ export interface Mode {
   stepped(step: Step): void;
   /** Set the order of the deck. Called as the cards gather, before the cut. */
   shuffle(): void;
-  /** A pile was chosen. Returns its top card. */
-  choose(pile: Pile): string;
+  /** The piles were put back together, the bottom one first. Returns the card on top. */
+  cut(picks: Pile[]): string;
   /** The card has had its moment, large in the dark. */
   shown(id: string): void;
   resized(): void;
 }
 
+const PILE_NAMES = ['Left', 'Middle', 'Right'];
+/** What is asked before each pile is picked. */
+const CUT = ['Cut in three. Which pile goes at the bottom?', 'Which one goes in the middle?', 'And the last one goes on top.'];
 const SHORTEST_HOLD = 0.9;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -32,6 +35,8 @@ export class Ceremony {
   hint = '';
   private mode!: Mode;
   private now: Step = 'busy';
+  /** A pile is on its way to the new deck. */
+  private isStacking = false;
   private pointer: number | null = null;
   private readonly scene: Scene;
   private readonly sound: Sound;
@@ -95,7 +100,7 @@ export class Ceremony {
       hold();
     } else if (this.step === 'cut') {
       const air = this.scene.air!, pile = Math.round((x - this.scene.table.cx) / air.gap) + 1;
-      if (Math.abs(y - air.midY) < 52 && pile >= 0 && pile <= 2) void this.choose(pile as Pile);
+      if (Math.abs(y - air.midY) < 52 && pile >= 0 && pile <= 2) void this.pick(pile as Pile);
     }
   }
 
@@ -143,20 +148,37 @@ export class Ceremony {
     this.sound.snap();
     await scene.tween(1100, t => { air.split = t; });
     this.step = 'cut';
-    this.bar.show('Cut in three. Which pile goes on top?', [
-      ['Left', () => this.choose(0)], ['Middle', () => this.choose(1)], ['Right', () => this.choose(2)],
-    ]);
+    this.isStacking = false;
+    this.askForPile();
+  }
+
+  private askForPile() {
+    const { picks } = this.scene.air!, left = ([0, 1, 2] as const).filter(p => !picks.includes(p));
+    this.bar.show(CUT[picks.length], left.map(p => [PILE_NAMES[p], () => this.pick(p)]));
     this.bar.focus();
   }
 
-  private async choose(pile: Pile) {
-    if (this.step !== 'cut') return;
-    this.step = 'busy';
-    const { scene } = this, air = scene.air!, id = this.mode.choose(pile);
-    this.bar.show('…');
+  private async pick(pile: Pile) {
+    const { scene } = this, air = scene.air!;
+    if (this.step !== 'cut' || this.isStacking || air.picks.includes(pile)) return;
+    this.isStacking = true;
+    air.picks.push(pile);
+    const isLast = air.picks.length === 3;
+    let id = '';
+    if (isLast) {
+      // the card is settled here, before anything else moves
+      id = this.mode.cut([...air.picks] as Pile[]);
+      this.step = 'busy';
+      this.bar.show('…');
+    }
     this.sound.snap();
-    air.picked = pile;
-    await scene.tween(1100, t => { air.drop = t; air.forward = t; });
+    await scene.tween(550, t => { air.stacked[pile] = t; });
+    this.isStacking = false;
+    if (!isLast) {
+      if (this.step === 'cut') this.askForPile();
+      return;
+    }
+    await scene.tween(700, t => { air.join = t; });
     await scene.wait(250);
     const top = topOfPile(pile), from = air.cards[top];
     const card: Shown = { id, x: from.x - 19, y: from.y - 33, w: 38, h: 67, turn: 0, lift: 0.6 }, rest = this.facing();
@@ -167,6 +189,18 @@ export class Ceremony {
     const start = { ...card };
     await scene.tween(1200, t => { place(card, start, rest, t); air.down = t; });
     scene.air = null;
+    this.readyToTurn('Turn it over.');
+  }
+
+  /** Slide the next card off the deck on the table. */
+  async drawFromDeck(id: string) {
+    const { scene } = this, from = { ...scene.table.deck }, card: Shown = (scene.card = { id, ...from, turn: 0, lift: 0 });
+    this.step = 'busy';
+    this.bar.show('…');
+    this.sound.snap();
+    scene.gatherAround(card);
+    const to = this.facing();
+    await scene.tween(900, t => { place(card, from, to, t); card.lift = 0.6 * t; });
     this.readyToTurn('Turn it over.');
   }
 

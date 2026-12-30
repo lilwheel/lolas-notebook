@@ -9,6 +9,7 @@
 | Phase 2 | 2026-12-30 | A pixel notebook, and a reading mode? | Yes to both, as written in phase-2-reading-mode.md. The notebook comes first. |
 | Lettering | 2026-12-30 | How far should the pixel look go in the notebook? | Everything but the long text. |
 | Page turn | 2026-12-30 | How should the notebook move between cards? | A plain fade in. Turning the page looked awkward. |
+| Reading mode | 2026-12-30 | Changes after trying it | Things fade instead of swirling, with their shadows. The Santo Niño's shadow points to 3 o'clock. In both modes the piles are picked bottom, middle, top. A reading shuffles once, as real ones do. Cards on the table carry their names. |
 | A5 | 2026-12-30 | Is it all right to share the card art in a public repo? | Yes, share it. A note says the art is his and is not free to reuse. |
 | A6 | 2026-12-30 | GitHub account and repo name? | lilwheel, and `lolas-notebook`. |
 | A7 | 2026-12-30 | Which email goes on the changes? | GitHub's private address. |

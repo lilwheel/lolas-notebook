@@ -24,27 +24,29 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
 `ui/pixels.ts` turns them into page elements, sized by one CSS value, `--px`.
 
 ## Part 2: reading mode
-1. "Reading mode" sits at the upper right. The particles swirl round the notebook and the loose
-   sampaguita, which vanish in a small burst. The deck slides to the side. About 1.5 seconds.
+1. "Reading mode" sits at the upper right. The notebook, the loose sampaguita and their
+   shadows fade in place. Specks drift up from them and end in a small burst. The deck slides to the
+   side. A little over a second.
 2. The lamp and the Santo Nino never move, and the garland at his feet stays.
-3. The client holds to shuffle, cuts and turns the card, as in the daily draw.
+3. The client shuffles once and cuts once, as in the daily draw. That is how readings are usually done:
+   shuffle, cut in three, put the piles back together, then take the cards off the top.
 4. The card comes up with no writing. "Show meaning" brings up its meaning and Lola's words. It is
    off again for each new card.
-5. "Place on the table" sets it down. Three times, from one deck, so no card repeats. The choice is
-   real each time: the shuffle sets the order and the chosen pile's top card is the card.
+5. "Place on the table" sets it down. The next two come straight off the
+   top of the same deck, by tapping it, so no card repeats.
 6. The three cards lie in a row, a little smaller, because three at full size don't fit across an
-   iPhone. Tapping one shows it large. Small cards carry only their number, because names smudge.
+   iPhone. Tapping one shows it large. Small cards are lettered again with their number and name.
    A "New reading" button clears them and starts again.
 7. After the third, a pixel save icon appears at the lower right. It makes a clean picture of the
    table and the cards, without buttons, and uses the same share menu as the daily card.
-8. "Back to daily reading" sits at the upper right in this mode, and swirls everything back.
+8. "Back to daily reading" sits at the upper right in this mode, and everything fades back in.
 9. With reduced motion on, things change places at once. Every step works by keyboard.
 
 ## Approaches considered
 - **Notebook:** drawing whole pages on the canvas would lose text size settings, scrolling and
   screen readers. Pixel filters over the web page blur the text. Chosen: real page elements, with
   pixel drawings for everything but long text.
-- **Reading mode:** a separate page would lose the swirl. Adding it to `ritual.ts` would tangle two
+- **Reading mode:** a separate page would lose the change of table. Adding it to `ritual.ts` would tangle two
   sets of rules. Chosen: `reading.ts` beside `ritual.ts`, with the shuffle, cut and turn they share
   in `ceremony.ts`. Its rules are in `rules/spread.ts`.
 
@@ -52,7 +54,7 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
 - [ ] Both parts look and feel right to Ceej on his iPhone and iPad.
 - [x] Notebook works by keyboard, with large text, sideways, and with reduced motion.
 - [x] Every card name, number and button has all its letters (tested).
-- [x] A reading of three never repeats a card, and each matches its pile (tested over many draws).
+- [x] A reading never repeats a card, and the piles go back in the order picked (tested).
 - [x] A reading leaves the saved daily progress exactly as it was (checked in the browser).
 - [x] Leaving halfway and turning the phone behave. Reloading goes back to the daily card.
 - [x] The saved picture shows three cards and no buttons.

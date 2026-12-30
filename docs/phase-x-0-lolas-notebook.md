@@ -35,9 +35,9 @@ come back tomorrow. Everything else waits.
    the table, float in front of them and shuffle on their own, faster the longer they hold.
 3. **Let go.** The cards gather into one floating deck.
 4. **Cut.** The deck splits into three piles, hovering side by side.
-5. **Choose.** The player taps the pile that goes on top. The other two drop back to the
-   table.
-6. **Draw.** The top card of that pile slides forward, still face down.
+5. **Choose.** The player picks the order: the first pile tapped goes to the bottom, the next in the
+   middle, the last on top. They make one deck again.
+6. **Draw.** The top card of that deck slides forward, still face down.
 7. **Reveal.** The player taps it and it flips. The room goes dark, and the card comes up
    large in the centre so the art gets its moment.
 8. **Read.** The card moves to the left and the writing appears on the right, in this order:
@@ -55,7 +55,7 @@ Rules:
   this card" until midnight.
 - For the day's first draw, new cards come first. Until all 22 are kept, never repeat a kept
   one, so the notebook can be finished in 22 days. Later draws can be any card.
-- **The choice is real.** The shuffle sets the order, and the chosen pile's top card is
+- **The choice is real.** The shuffle sets the order, and the top card of the last pile picked is
   the card. Never pick the card first and fake the cut.
 - To keep new cards coming first, only cards not yet found can end up on top of a pile.
   When fewer than three are left, two piles may share a top card. This is for the first draw only.

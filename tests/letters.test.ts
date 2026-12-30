@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CARDS, numeral } from '../src/content/cards.ts';
-import { canLetter, letterWord, TALL } from '../src/picture/letters.ts';
+import { canLetter, label, letterWord, TALL } from '../src/picture/letters.ts';
 import { C } from '../src/picture/pix.ts';
 
 test('everything written in pixels has all its letters', () => {
@@ -20,5 +20,12 @@ test('every letter is a tidy block', () => {
     assert.equal(one.h, TALL);
     assert.equal(two.w, one.w * 2 + 1, ch);
     assert.ok(one.data.some(v => v > 0), ch);
+  }
+});
+
+test('every name fits on a small card, on one or two lines', () => {
+  for (const { name } of CARDS) {
+    const { w, h } = label(name, C.ink, 44);
+    assert.ok(w <= 44 && h <= 11, `${name}: ${w} x ${h}`);
   }
 });

@@ -100,7 +100,8 @@ export class Ritual implements Mode {
     this.deal = shuffleAndCut(Math.random, CARD_IDS, this.store.get(), today());
   }
 
-  choose(pile: Pile) {
+  cut(picks: Pile[]) {
+    const pile = picks[2];
     // the day may have turned since the shuffle; if so, shuffle by the new day's rules
     const day = today(), saved = this.store.get();
     if (isFirstDraw(saved, day) && saved.kept[this.deal!.tops[pile]] && !isComplete(saved)) this.shuffle();

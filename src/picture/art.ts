@@ -1,5 +1,5 @@
 // Loads the drawings by file name, so a finished drawing replaces a stand-in with no code change.
-import { letterWord } from './letters.ts';
+import { label, letterWord } from './letters.ts';
 import { C, Pix, steady, type Rgb } from './pix.ts';
 
 const FILES = import.meta.glob<string>(['../../art/cards/*.png', '../../art/notebook/*.png'], {
@@ -63,13 +63,16 @@ function reduced(from: Pix, w: number, h: number): Pix {
   return to;
 }
 
-/** A card made smaller. Its printed words would smudge, so their strips are cleared, and the number is lettered again if it fits. */
-function smallCard(face: Pix, numeral: string, w: number, h: number): Pix {
-  const card = reduced(face, w, h), k = h / face.h, tall = Math.round(11 * k), word = letterWord(numeral, C.bone);
-  const top = Math.round(2.5 * k), edge = Math.round(3 * k);
-  card.rect(STRIP, edge, top, w - edge * 2, tall);
-  card.rect(STRIP, edge, Math.round(98 * k), w - edge * 2, tall);
-  if (tall > word.h) card.stamp(word, (w - word.w) / 2, top + (tall - word.h) / 2);
+/** A card made smaller. Its printed words would smudge, so their strips are cleared and, where they fit, lettered again. */
+function smallCard(face: Pix, w: number, h: number, numeral = '', name = ''): Pix {
+  const card = reduced(face, w, h), k = h / face.h, edge = Math.round(3 * k), wide = w - edge * 2, tall = Math.round(11 * k);
+  const top = Math.round(2.5 * k), end = Math.round(109 * k);
+  card.rect(STRIP, edge, top, wide, tall);
+  if (!name) { card.rect(STRIP, edge, end - tall, wide, tall); return card; }
+  const number = letterWord(numeral, C.bone), title = label(name, C.bone, wide), deep = Math.max(tall, title.h + 3);
+  card.stamp(number, (w - number.w) / 2, top + (tall - number.h) / 2);
+  card.rect(STRIP, edge, end - deep, wide, deep);
+  card.stamp(title, (w - title.w) / 2, end - deep + (deep - title.h) / 2);
   return card;
 }
 
@@ -91,17 +94,18 @@ export interface Art {
   openBook: Pix;
 }
 
-export async function loadArt(cards: readonly { id: string; numeral: string }[]): Promise<Art> {
+export async function loadArt(cards: readonly { id: string; numeral: string; name: string }[]): Promise<Art> {
   const [back, cover, openBook, ...faces] = await Promise.all([
     load('cards/cards-back'), load('notebook/notebook-cover'), load('notebook/notebook-open'),
     ...cards.map(({ id }) => load(`cards/cards-${id}`)),
   ]);
   const old = faces.map((face, i) => aged(face, 31 + i * 23));
-  const all = (make: (face: Pix, numeral: string) => Pix) => new Map(cards.map(({ id, numeral }, i) => [id, make(old[i], numeral)]));
+  const all = (make: (face: Pix, numeral: string, name: string) => Pix) =>
+    new Map(cards.map(({ id, numeral, name }, i) => [id, make(old[i], numeral, name)]));
   return {
     faces: all(face => face),
-    laid: all((face, numeral) => smallCard(face, numeral, LAID.w, LAID.h)),
-    tiny: all((face, numeral) => smallCard(face, numeral, TINY.w, TINY.h)),
+    laid: all((face, numeral, name) => smallCard(face, LAID.w, LAID.h, numeral, name)),
+    tiny: all(face => smallCard(face, TINY.w, TINY.h)),
     back: aged(back, 537),
     floating: reduced(back, 38, 67),
     lying: reduced(back, 44, 58),

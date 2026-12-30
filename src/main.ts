@@ -13,7 +13,7 @@ import { Sound } from './ui/sound.ts';
 
 workOffline();
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const art = await loadArt(CARDS.map(c => ({ id: c.id, numeral: numeral(c) })));
+const art = await loadArt(CARDS.map(c => ({ id: c.id, numeral: numeral(c), name: c.name })));
 const scene = new Scene(byId<HTMLCanvasElement>('table'), art, lessMotion.matches);
 lessMotion.addEventListener('change', () => { scene.calm = lessMotion.matches; });
 const sound = new Sound(), table = new Ceremony(scene, sound), notes = new Notes(), keepsake = new Keepsake();

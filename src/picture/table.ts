@@ -46,7 +46,8 @@ export function buildTable(w: number, h: number): Table {
   const dark = (v: number, points: [number, number][], on = clearShade) =>
     eachInShape(points, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) on[y * w + x] = Math.min(on[y * w + x], v); });
   // every shadow falls away from the lamp
-  dark(0.47, [[nx - 10, ny + 5], [nx + 13, ny + 5], [nx + 80, ny + 22], [nx + 58, ny + 34]]);
+  // the lamp stands level with him, so his falls straight across the table
+  dark(0.47, [[nx - 8, ny + 5], [nx + 13, ny - 4], [nx + 84, ny - 3], [nx + 84, ny + 11], [nx + 13, ny + 6]]);
   dark(0.55, [[lamp.x - 16, t + 27], [lamp.x + 17, t + 27], [lamp.x + 12, t + 31], [lamp.x - 11, t + 31]]);
   // everything past the table falls into darkness
   for (let i = 0; i < t * w; i++) if (g.data[i * 4] === C.ink[0]) clearShade[i] = 0.2;

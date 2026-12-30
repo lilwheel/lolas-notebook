@@ -41,7 +41,7 @@ export class Scene {
   readonly laid: string[] = [];
   /** Which of them is held up instead of lying there, or -1 */
   taken = -1;
-  /** 0 lying there, 1 swept away */
+  /** 0 lying there, 1 faded away */
   private laidGone = 0;
   /** Where the band of lamplight is on the card, or -1 */
   glint = -1;
@@ -143,11 +143,11 @@ export class Scene {
 
   /** Clear the table for a reading (1), or put it back (0). Cards already laid are swept away too. */
   async sweep(to: 0 | 1) {
-    const { book, strand, lamp } = this.table, from = this.cleared, things: Box[] = this.laid.map((_, i) => this.slot(i));
+    const { book, strand } = this.table, from = this.cleared, things: Box[] = this.laid.map((_, i) => this.slot(i));
     if (to !== from) things.push(book, { x: strand.x, y: strand.y, w: strand.pix.w, h: strand.pix.h });
-    if (!this.calm) this.embers.swirl(things, this.dust.motes.map(m => ({ x: lamp.x + m.x, y: lamp.y + m.y })));
+    if (!this.calm) this.embers.loosen(things);
     this.dipFlame(0.7);
-    await this.tween(1050, t => {
+    await this.tween(900, t => {
       this.cleared = mix(from, to, t);
       this.laidGone = t;
       this.slideDeck();
@@ -257,7 +257,7 @@ export class Scene {
         if (by > 0) to.set(from.subarray(y * row, (y + 1) * row - by), y * row + by);
         else if (by < 0) to.set(from.subarray(y * row - by, (y + 1) * row), y * row);
       }
-    this.stampSwept(t.strand.pix, t.strand.x, t.strand.y, this.cleared);
+    this.stampFading(t.strand.pix, t.strand.x, t.strand.y, this.cleared);
     if (!air)
       for (let i = 0; i < 5; i++) {
         const x = Math.round(t.deck.x - i * 0.6), y = Math.round(t.deck.y - i * 1.2);
@@ -266,33 +266,32 @@ export class Scene {
       }
     const k = Math.min(1, this.bookOpen * 2), book = this.bookOpen < 0.5 ? art.cover : art.openBook;
     const x = Math.round(mix(t.book.x, t.cx - book.w / 2, k)), y = Math.round(mix(t.book.y, (t.h - book.h) / 2, k));
-    this.stampSwept(book, x, y, this.cleared);
+    this.stampFading(book, x, y, this.cleared);
     this.laid.forEach((id, i) => { if (i !== this.taken) this.paintLaid(id, this.slot(i)); });
     // once it's off the table, the shadows lying there no longer fall on it
     if (k > 0) for (let j = Math.max(0, y); j < Math.min(t.h, y + book.h); j++) this.owner.fill(3, j * t.w + Math.max(0, x), j * t.w + Math.min(t.w, x + book.w));
   }
 
   private paintLaid(id: string, { x, y, w, h }: Box) {
-    const { w: across } = this.table;
-    if (!this.laidGone) {
-      this.frame.rect(C.ink, x + 2, y + 3, w, h);
-      for (let j = y; j < y + h; j++) this.owner.fill(4, j * across + x, j * across + x + w);
+    const { w: across } = this.table, d = this.frame.data;
+    // its shadow fades with it
+    for (let j = y + 3; j < y + 3 + h; j++) for (let i = x + 2; i < x + 2 + w; i++) {
+      const p = (j * across + i) * 4;
+      for (let k = 0; k < 3; k++) d[p + k] = mix(C.ink[k], d[p + k], this.laidGone);
     }
-    this.stampSwept(this.art.laid.get(id)!, x, y, this.laidGone);
+    if (this.laidGone < 0.5) for (let j = y; j < y + h; j++) this.owner.fill(4, j * across + x, j * across + x + w);
+    this.stampFading(this.art.laid.get(id)!, x, y, this.laidGone);
   }
 
-  /** A thing on the table. As it goes from 0 to 1 it twists, shrinks and comes apart into specks. */
-  private stampSwept(pix: Pix, x: number, y: number, gone: number) {
+  /** A thing on the table, fading away as `gone` goes from 0 to 1. */
+  private stampFading(pix: Pix, x: number, y: number, gone: number) {
     if (gone <= 0) return this.frame.stamp(pix, x, y);
     if (gone >= 1) return;
-    const { w, h } = pix, size = 1 - gone * 0.7, reach = Math.hypot(w, h) / 2;
-    for (let j = Math.floor(h / 2 - reach); j < h / 2 + reach; j++) for (let i = Math.floor(w / 2 - reach); i < w / 2 + reach; i++) {
-      if (((i * 73 + j * 151 + i * j * 7) & 63) / 64 < gone * 1.25 - 0.25) continue;
-      const dx = (i - w / 2) / size, dy = (j - h / 2) / size, a = -gone * gone * (1.2 + 2.4 * Math.max(0, 1 - Math.hypot(dx, dy) / reach));
-      const u = Math.floor(dx * Math.cos(a) - dy * Math.sin(a) + w / 2), v = Math.floor(dx * Math.sin(a) + dy * Math.cos(a) + h / 2);
-      if (u < 0 || v < 0 || u >= w || v >= h) continue;
-      const s = (v * w + u) * 4, d = pix.data;
-      if (d[s + 3] >= 128) this.frame.dot([d[s], d[s + 1], d[s + 2]], x + i, y + j);
+    const { w, h } = this.table, to = this.frame.data, from = pix.data;
+    for (let j = 0; j < pix.h; j++) for (let i = 0; i < pix.w; i++) {
+      const s = (j * pix.w + i) * 4, px = x + i, py = y + j, d = (py * w + px) * 4;
+      if (from[s + 3] < 128 || px < 0 || py < 0 || px >= w || py >= h) continue;
+      for (let k = 0; k < 3; k++) to[d + k] = mix(from[s + k], to[d + k], gone);
     }
   }
 
@@ -384,7 +383,7 @@ export class Scene {
 
   /** The lamp is the only light. Everything painted so far is seen by it. */
   private light() {
-    const { reach, shade, clearShade, w, h, lamp } = this.table, { cleared } = this, { owner, own, lifted, air, card } = this, d = this.frame.data;
+    const { reach, shade, clearShade, w, h, lamp } = this.table, unshadowed = Math.min(1, this.cleared * 1.2), { owner, own, lifted, air, card } = this, d = this.frame.data;
     const glow = Math.max(air ? air.lift * (1 - air.down) * 0.45 : 0, card ? card.lift : 0);
     const power = this.flicker * this.dip * 1.18, room = 1 - this.veil * 0.86;
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
@@ -392,7 +391,7 @@ export class Scene {
       let v: number;
       if (owner[i] === 2) v = mix(far, own[i], glow);
       else {
-        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1 : mix(shade[i], clearShade[i], cleared));
+        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1 : mix(shade[i], clearShade[i], unshadowed));
         // the cards of a reading are turned to the lamp, so all three can be read
         if (owner[i] === 4) v = (0.55 + far * 0.35) * (1 - glow * 0.5);
         if (owner[i] === 1) v = mix(far * 0.9, own[i] * (1.05 - (0.35 * Math.max(0, x - lamp.x)) / 170), lifted[i]);
@@ -486,6 +485,6 @@ export class Scene {
 const EMBER_DEEP: Rgb = [255, 186, 96], EMBER_PALE: Rgb = [255, 214, 140];
 
 const pickState = (a: Air) => ({
-  lift: a.lift, ring: a.ring, split: a.split, drop: a.drop, forward: a.forward, down: a.down,
-  speed: a.speed, picked: a.picked, gone: a.gone, time: a.time,
+  lift: a.lift, ring: a.ring, split: a.split, picks: a.picks, stacked: a.stacked, join: a.join, down: a.down,
+  speed: a.speed, gone: a.gone, time: a.time,
 });

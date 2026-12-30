@@ -54,9 +54,8 @@ export class Embers {
     x: 0, y: 0, vx: 0, vy: 0, glow: 0, free: 0, behind: 0, phase: i * 2.399,
   }));
   private scattered = true;
-  /** What they are whirling round, while things are cleared from the table. */
-  private eddies: Box[] = [];
-  private whirl = 0;
+  /** The things they are rising from, while the table is cleared. */
+  private leaving: Box[] = [];
 
   /** They rise from around the lamp as the deck lifts. */
   rouse(lamp: { x: number; y: number }) {
@@ -68,21 +67,23 @@ export class Embers {
     });
   }
 
-  /** Specks already drifting over the table are caught up, and whirl round these things. */
-  swirl(round: Box[], from: { x: number; y: number }[]) {
+  /** These things are fading. Specks come loose all over them and drift up. */
+  loosen(things: Box[]) {
     this.scattered = false;
-    this.eddies = round;
-    this.whirl = 0;
-    this.all.forEach((s, i) => Object.assign(s, from[i % from.length], { vx: 0, vy: 0, glow: 0, free: 0, behind: 0 }));
+    this.leaving = things;
+    this.all.forEach((s, i) => {
+      const { x, y, w, h } = things[i % things.length];
+      Object.assign(s, { x: x + w * ((i * 0.7549) % 1), y: y + h * ((i * 0.5698) % 1), vx: 0, vy: 0, glow: 0, free: 0, behind: 0 });
+    });
   }
 
-  /** The end of a swirl: a small burst where each thing was, then nothing. */
+  /** Then a small burst where each thing was, and nothing. */
   pop() {
     this.all.forEach((s, i) => {
-      const { x, y, w, h } = this.eddies[i % this.eddies.length];
-      this.fling(s, x + w / 2, y + h / 2, 0.55);
+      const { x, y, w, h } = this.leaving[i % this.leaving.length];
+      this.fling(s, x + w / 2, y + h / 2, 0.5);
     });
-    this.eddies = [];
+    this.leaving = [];
     this.scattered = true;
   }
 
@@ -104,7 +105,7 @@ export class Embers {
   }
 
   step(dt: number, time: number, cx: number, air: Air | null, card: Box | null) {
-    if (this.eddies.length) return this.whirlRound(dt);
+    if (this.leaving.length) return this.driftUp(dt, time);
     this.all.forEach((s, i) => {
       const stays = i % 3 === 0 && i % 9 > 0 && !this.scattered;
       const behind = air && !this.scattered && (!card || s.free > 0) ? Math.min(1, air.split * 1.6) : 0;
@@ -127,7 +128,7 @@ export class Embers {
         pull = 4 + (i % 4);
       } else if (air) {
         const c = air.cards[i % air.cards.length], a = s.phase + time * (1.1 + (i % 4) * 0.35);
-        const wide = air.gap * (1 - air.forward * 0.6) + 42;
+        const wide = air.gap * (1 - air.join * 0.6) + 42;
         x = mix(c.x + Math.cos(a) * c.to.w * (0.62 + (i % 6) * 0.11), cx + roam(i, s.phase, time) * wide, air.split);
         y = mix(c.y + Math.sin(a) * c.to.w * 1.76 * (0.56 + (i % 5) * 0.08),
           air.midY + roam(i + 3, s.phase * 1.7 + 2, time) * 68, air.split);
@@ -142,17 +143,14 @@ export class Embers {
     });
   }
 
-  /** Half of them, circling fast and closing in. */
-  private whirlRound(dt: number) {
-    this.whirl += dt;
+  /** Half of them, each at its own pace. */
+  private driftUp(dt: number, time: number) {
     this.all.forEach((s, i) => {
-      const { x, y, w, h } = this.eddies[i % this.eddies.length], close = Math.max(0.25, 1.05 - this.whirl * 0.6);
-      const a = s.phase + this.whirl * (5 + (i % 5) * 0.7), wide = close * (0.45 + (i % 7) * 0.05);
-      s.vx = (x + w / 2 + Math.cos(a) * w * wide - s.x) * 7;
-      s.vy = (y + h / 2 + Math.sin(a) * h * wide - s.y) * 7;
+      s.vx = Math.sin(time * 2 + s.phase) * 7;
+      s.vy = -5 - (i % 5) * 4;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      s.glow += ((i % 2 ? 0.95 : 0) - s.glow) * Math.min(1, dt * 7);
+      s.glow += ((i % 2 ? 0.95 : 0) - s.glow) * Math.min(1, dt * 5);
     });
   }
 }

@@ -2,26 +2,25 @@
 import type { Ceremony, Mode, Pile, Step } from './ceremony.ts';
 import { place } from './ceremony.ts';
 import { CARD_IDS, cardById } from './content/cards.ts';
+import type { Box } from './picture/motes.ts';
 import type { Scene } from './picture/scene.ts';
-import { localDay, type Deal } from './rules/draw.ts';
-import { cutTheRest, SPREAD } from './rules/spread.ts';
+import { localDay, shuffled } from './rules/draw.ts';
+import { restack, SPREAD } from './rules/spread.ts';
 import { button, byId } from './ui/dom.ts';
 import type { Keepsake } from './ui/keepsake.ts';
 import type { Notes } from './ui/notes.ts';
 import { disk, layOver } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
 
-/** What is said before each card. */
-const ASK = [
-  'Let them think of their question. Then they press and hold the cards.',
-  'Now the second card. Press and hold the cards.',
-  'And the last one. Press and hold the cards.',
-];
+const ASK = 'Let them think of their question. Then they press and hold the cards.';
+/** What the button says for each card after the first. */
+const NEXT = ['', 'Draw the second card', 'Draw the last card'];
 
 export class Reading implements Mode {
   /** True from the moment the table clears until everything is back. */
   isOn = false;
-  private deal: Deal | null = null;
+  /** From bottom to top. Cards are only ever taken off the top. */
+  private deck: string[] = [];
   /** The card held up is new, so it still has to be placed. */
   private isNew = false;
   private isMeaningShown = false;
@@ -85,13 +84,16 @@ export class Reading implements Mode {
     this.table.bar.hide();
     this.sound.page();
     await this.scene.sweep(1);
-    this.next();
+    this.table.rest(ASK);
+    this.table.bar.focus();
   }
 
   private next() {
     const { laid } = this.scene;
-    if (laid.length < SPREAD) this.table.rest(ASK[laid.length]);
-    else {
+    if (laid.length < SPREAD) {
+      this.table.step = 'draw';
+      this.table.bar.show('', [[NEXT[laid.length], () => this.drawNext()]]);
+    } else {
       this.table.step = 'done';
       this.table.bar.show('Tap a card to see it large again.', [['New reading', () => this.startAfresh()]]);
     }
@@ -101,11 +103,16 @@ export class Reading implements Mode {
   // ---- the draw ----
 
   shuffle() {
-    this.deal = cutTheRest(Math.random, CARD_IDS, this.scene.laid);
+    this.deck = shuffled(Math.random, CARD_IDS);
   }
 
-  choose(pile: Pile) {
-    return this.deal!.tops[pile];
+  cut(picks: Pile[]) {
+    this.deck = restack(this.deck, picks);
+    return this.deck.pop()!;
+  }
+
+  private drawNext() {
+    if (this.table.step === 'draw') void this.table.drawFromDeck(this.deck.pop()!);
   }
 
   shown(id: string) {
@@ -167,7 +174,7 @@ export class Reading implements Mode {
 
   private async pickUp(at: number) {
     const { scene, table } = this;
-    if (table.step !== 'rest' && table.step !== 'done') return;
+    if (table.step !== 'draw' && table.step !== 'done') return;
     table.step = 'busy';
     table.bar.hide();
     this.sound.page();
@@ -185,14 +192,17 @@ export class Reading implements Mode {
     this.modeButton.textContent = 'Back to daily reading';
     this.modeButton.disabled = step === 'busy' || step === 'shuffle';
     this.saveButton.hidden = step !== 'done';
-    this.laidBox.hidden = step !== 'rest' && step !== 'done';
+    this.laidBox.hidden = step !== 'draw' && step !== 'done';
     if (this.laidBox.hidden) return;
-    this.laidBox.replaceChildren(...this.scene.laid.map((id, i) => {
-      const over = button('', () => this.pickUp(i), 'over');
-      over.ariaLabel = cardById(id).name;
-      layOver(over, this.scene.slot(i), this.scene.scale);
-      return over;
-    }));
+    const { laid, table } = this.scene;
+    const over = (label: string, act: () => void, at: Box) => {
+      const made = button('', act, 'over');
+      made.ariaLabel = label;
+      layOver(made, at, this.scene.scale);
+      return made;
+    };
+    this.laidBox.replaceChildren(...laid.map((id, i) => over(cardById(id).name, () => this.pickUp(i), this.scene.slot(i))));
+    if (step === 'draw') this.laidBox.append(over('The deck', () => this.drawNext(), table.deck));
   }
 
   resized() {
