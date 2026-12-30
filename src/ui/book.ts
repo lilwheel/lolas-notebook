@@ -24,8 +24,8 @@ const SPACE = { w: 32, h: 56 };
 /** A kept card, small. Its number and name would only smudge at this size, so their strips stay plain. */
 function small(face: Pix): Pix {
   const pix = reduced(face, SPACE.w, SPACE.h);
-  pix.rect(C.ink, 3, 3, SPACE.w - 6, 3);
-  pix.rect(C.ink, 3, SPACE.h - 6, SPACE.w - 6, 3);
+  pix.rect(C.ink, 2, 2, SPACE.w - 4, 5);
+  pix.rect(C.ink, 2, SPACE.h - 7, SPACE.w - 4, 5);
   return pix;
 }
 
