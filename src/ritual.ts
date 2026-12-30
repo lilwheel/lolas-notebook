@@ -24,6 +24,7 @@ export class Ritual implements Mode {
   private readonly book: Book;
   private readonly openButton = byId('open');
   private readonly closeButton = byId('close');
+  private readonly guideButton = byId('guide');
   private readonly modeButton = byId<HTMLButtonElement>('mode');
   /** What the bar goes back to after the notebook or a reading. */
   private comeBack: () => void = () => this.ask();
@@ -70,23 +71,23 @@ export class Ritual implements Mode {
     const done = () => { this.store.update(p => ({ ...p, installOffered: true })); this.ask(); };
     this.bar.show(WHY, [
       ['Add it', async () => {
-        if (canInstallNow()) { await installNow(); done(); } else this.bar.show(HOW, [['Carry on here', done]]);
+        if (canInstallNow()) { await installNow(); done(); } else this.bar.show(HOW, [['Carry on here', done]], true);
       }],
       ['Not now', done],
-    ]);
+    ], true);
   }
 
   private ask() {
     this.table.step = 'ask';
     this.comeBack = () => this.ask();
-    this.bar.show('Before you touch the cards, think of what you want to ask.', [['Next', () => this.askWell()]]);
+    this.bar.show('Before you touch the cards, think of what you want to ask.', [['Next', () => this.askWell(), 'byTouch']]);
   }
 
   private askWell() {
     this.comeBack = () => this.askWell();
     this.bar.show('Not a yes or no. Instead of “Will he call?”, try “What should I know about him?”', [
-      ['I have my question', () => this.rest('Keep it in your head. Now press and hold the cards.')],
-      ['Nothing today', () => this.rest('Then ask, “What do I need today?” Keep it in your head, then press and hold the cards.')],
+      ['I have my question', () => this.rest('Keep it in your head. Now press and hold the cards.'), 'byTouch'],
+      ['Nothing today', () => this.rest('Then ask, “What do I need today?” Keep it in your head, then press and hold the cards.'), 'byTouch'],
     ]);
   }
 
@@ -150,7 +151,7 @@ export class Ritual implements Mode {
     try {
       await this.keepsake.showCard(card, this.art.faces.get(card.id)!, this.notes.answer, writtenDate(today()));
     } catch {
-      this.bar.say('The picture couldn’t be made this time.');
+      this.bar.say('The picture couldn’t be made this time.', true);
     }
   }
 
@@ -195,7 +196,7 @@ export class Ritual implements Mode {
   private again(hint: string) {
     this.table.step = 'ask';
     this.comeBack = () => this.again(hint);
-    this.bar.show(hint, [['I have another question', () => this.rest('Keep it in your head. Now press and hold the cards.')]]);
+    this.bar.show(hint, [['I have another question', () => this.rest('Keep it in your head. Now press and hold the cards.'), 'byTouch']], !this.store.saved);
   }
 
   // ---- the notebook ----
@@ -229,6 +230,8 @@ export class Ritual implements Mode {
     this.openButton.hidden = !free;
     this.closeButton.hidden = step !== 'read' && step !== 'book';
     this.modeButton.hidden = !free;
+    // the open notebook lies over it
+    this.guideButton.hidden = step === 'book';
     this.modeButton.textContent = 'Reading mode';
     this.modeButton.disabled = false;
   }

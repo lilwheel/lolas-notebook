@@ -42,6 +42,14 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
 8. "Back to daily reading" sits at the upper right in this mode, and everything fades back in.
 9. With reduced motion on, things change places at once. Every step works by keyboard.
 
+## Guide text, in both modes
+A second icon under the speaker turns the text at the bottom off and on. The phone remembers it.
+- Off hides the lines and every button that touching the table can do instead. The rest stay, such
+  as "Show meaning" and "Keep this card".
+- The daily card then skips the two lines about the question, and the cards can be held at once.
+- Lines that matter always show: the home screen offer, and anything that went wrong.
+- A keyboard or a screen reader still finds everything.
+
 ## Approaches considered
 - **Notebook:** drawing whole pages on the canvas would lose text size settings, scrolling and
   screen readers. Pixel filters over the web page blur the text. Chosen: real page elements, with

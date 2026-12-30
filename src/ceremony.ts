@@ -47,6 +47,7 @@ export class Ceremony {
     scene.onRiffle = sound.riffle;
     setPixelSize(scene.scale);
     addEventListener('resize', () => this.resized());
+    this.bar.onSwitch = () => this.mode.resized();
     this.listenToTable();
   }
 
@@ -68,7 +69,7 @@ export class Ceremony {
   rest(hint: string) {
     this.hint = hint;
     this.step = 'rest';
-    this.bar.show(hint, [['Or shuffle for me', () => this.shuffleForMe()]]);
+    this.bar.show(hint, [['Or shuffle for me', () => this.shuffleForMe(), 'byTouch']]);
   }
 
   private listenToTable() {
@@ -93,6 +94,8 @@ export class Ceremony {
   }
 
   private touched(x: number, y: number, hold: () => void) {
+    // without the guide text nobody is asked for a question first, so the cards are ready at once
+    if (this.step === 'ask' && !this.bar.isGuiding) this.rest('Press and hold the cards.');
     if (this.step === 'turn') void this.turn();
     else if (this.step === 'rest') {
       if (this.scene.calm) return this.shuffleForMe();
@@ -154,7 +157,7 @@ export class Ceremony {
 
   private askForPile() {
     const { picks } = this.scene.air!, left = ([0, 1, 2] as const).filter(p => !picks.includes(p));
-    this.bar.show(CUT[picks.length], left.map(p => [PILE_NAMES[p], () => this.pick(p)]));
+    this.bar.show(CUT[picks.length], left.map(p => [PILE_NAMES[p], () => this.pick(p), 'byTouch']));
     this.bar.focus();
   }
 
@@ -215,7 +218,7 @@ export class Ceremony {
 
   private readyToTurn(hint: string) {
     this.step = 'turn';
-    this.bar.show(hint, [['Turn the card', () => this.turn()]]);
+    this.bar.show(hint, [['Turn the card', () => this.turn(), 'byTouch']]);
     this.bar.focus();
   }
 

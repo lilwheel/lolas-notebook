@@ -92,7 +92,7 @@ export class Reading implements Mode {
     const { laid } = this.scene;
     if (laid.length < SPREAD) {
       this.table.step = 'draw';
-      this.table.bar.show('', [[NEXT[laid.length], () => this.drawNext()]]);
+      this.table.bar.show('', [[NEXT[laid.length], () => this.drawNext(), 'byTouch']]);
     } else {
       this.table.step = 'done';
       this.table.bar.show('Tap a card to see it large again.', [['New reading', () => this.startAfresh()]]);
@@ -215,7 +215,7 @@ export class Reading implements Mode {
     try {
       await this.keepsake.show(this.scene.picture(), `reading-${localDay(new Date())}`, `Three cards on the table: ${names.join(', ')}.`);
     } catch {
-      this.table.bar.say('The picture couldn’t be made this time.');
+      this.table.bar.say('The picture couldn’t be made this time.', true);
     }
   }
 }

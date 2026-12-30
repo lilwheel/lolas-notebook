@@ -1,24 +1,56 @@
 import { byId, button } from './dom.ts';
+import { writing } from './pixels.ts';
 
-export type Choice = [label: string, act: () => void];
+/** What can be done now. "byTouch" means the table itself can be touched to do the same. */
+export type Choice = [label: string, act: () => void, byTouch?: 'byTouch'];
+
+const KEY = 'lolas-notebook-guide';
 
 /** The quiet line at the bottom: one sentence, and what can be done now. */
 export class Bar {
+  /** Called when the guide text is switched on or off, because the bar's height changes. */
+  onSwitch: () => void = () => {};
   private readonly bar = byId('bar');
   private readonly hint = byId('hint');
   private readonly choices = byId('choices');
+  private readonly control = byId('guide');
+  private isOn = true;
 
-  show(hint: string, choices: Choice[] = []) {
+  constructor() {
+    try { this.isOn = localStorage.getItem(KEY) !== 'off'; } catch { /* it starts on */ }
+    this.control.onclick = () => {
+      this.isOn = !this.isOn;
+      try { localStorage.setItem(KEY, this.isOn ? 'on' : 'off'); } catch { /* it lasts until the app is closed */ }
+      this.drawSwitch();
+      this.onSwitch();
+    };
+    this.drawSwitch();
+  }
+
+  /** Without the guide text, only what can't be done by touching the table is shown. */
+  get isGuiding() {
+    return this.isOn;
+  }
+
+  private drawSwitch() {
+    this.control.replaceChildren(writing(this.isOn));
+    this.control.ariaPressed = String(this.isOn);
+    this.bar.classList.toggle('unguided', !this.isOn);
+  }
+
+  show(hint: string, choices: Choice[] = [], isImportant = false) {
     const hadFocus = this.bar.contains(document.activeElement);
     this.bar.hidden = false;
-    this.say(hint);
-    this.choices.replaceChildren(...choices.map(([label, act]) => button(label, act)));
+    this.say(hint, isImportant);
+    this.choices.replaceChildren(...choices.map(([label, act, byTouch]) => button(label, act, byTouch)));
     if (hadFocus) this.focus();
   }
 
-  say(hint: string) {
+  /** Important lines show even without the guide text. */
+  say(hint: string, isImportant = false) {
     if (this.hint.textContent !== hint) this.hint.textContent = hint;
     this.hint.hidden = !hint;
+    this.hint.classList.toggle('important', isImportant);
   }
 
   focus() {

@@ -43,10 +43,10 @@ a { color: inherit; }
 
 .corners {
   position: fixed; top: calc(4px + var(--top)); left: calc(4px + var(--left)); right: calc(4px + var(--right));
-  display: flex; justify-content: space-between; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
 }
 .corners button { pointer-events: auto; }
-#sound { display: grid; place-items: center; }
+#sound, #guide { display: grid; place-items: center; }
 .over { position: fixed; padding: 0; min-width: 0; min-height: 0; }
 #mode { margin-left: auto; }
 #mode:disabled { opacity: .35; cursor: default; }
@@ -63,6 +63,9 @@ a { color: inherit; }
 .bar p { margin: 0 auto; max-width: 34em; text-wrap: balance; white-space: pre-line; }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; }
 .choices button, .act { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+.unguided { background: none; }
+.unguided p:not(.important), .unguided .byTouch:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 
 .notes {
   position: fixed; overflow-y: auto; overscroll-behavior: contain; color: var(--soft); padding: 2px 6px 40px 0; font-weight: 400;

@@ -37,15 +37,24 @@ const SPEAKER = ['.....#', '....##', '#####.', '##..#.', '##..#.', '##..#.', '##
 const WAVES = ['.#...', '..#..', '#..#.', '.#.#.', '.#.#.', '.#.#.', '#..#.', '..#..', '.#...'];
 const CROSS = ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '.....', '.....'];
 
-/** The speaker: with waves when the sound is on, and a cross when it's off. */
-export function speaker(on: boolean): HTMLCanvasElement {
+const LINES = ['......', '######', '......', '######', '......', '######', '......', '######', '......'];
+const LINE_ENDS = ['.....', '####.', '.....', '#####', '.....', '####.', '.....', '#....', '.....'];
+
+/** A small gold sign with something beside it. */
+function sign(rows: string[], beside: string[]): HTMLCanvasElement {
   const pix = new Pix(13, 9);
-  const put = (rows: string[], x0: number) =>
-    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(C.gold, x0 + x, y); }));
-  put(SPEAKER, 0);
-  put(on ? WAVES : CROSS, 7);
+  const put = (from: string[], x0: number) =>
+    from.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(C.gold, x0 + x, y); }));
+  put(rows, 0);
+  put(beside, 7);
   return drawing(pix);
 }
+
+/** The speaker: with waves when the sound is on, and a cross when it's off. */
+export const speaker = (on: boolean) => sign(SPEAKER, on ? WAVES : CROSS);
+
+/** Lines of writing: whole when the guide text is on, and crossed out when it's off. */
+export const writing = (on: boolean) => sign(LINES, on ? LINE_ENDS : CROSS);
 
 const DISK = ['###########.', '#..#####..##', '#..###.#..##', '#..###.#..##', '#..#####..##', '#..........#', '#.########.#',
   '#.#......#.#', '#.#.####.#.#', '#.#......#.#', '#.#.####.#.#', '############'];
