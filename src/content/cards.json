@@ -1,0 +1,606 @@
+[
+  {
+    "id": "00-the-fool",
+    "number": 0,
+    "name": "The Fool",
+    "inShort": "new beginnings, a leap, not knowing any better.",
+    "meaning": "You’re at the start of something, and you don’t know enough to be scared yet. That’s the gift and the risk. Go lightly, but look where your feet are. You don’t need the whole plan, only the first step.",
+    "lola": "“He’s got his bag on and his eyes on the sky. The cat stopped at the edge, and he didn’t. Everyone laughs at him now, and later they’ll ask how he got so far.”",
+    "history": "In eighteenth-century Bologna, someone wrote down what the cards meant for fortune-telling. The Fool got one word: madness.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "The Morgan Library",
+        "url": "https://ica.themorgan.org/manuscript/page/15/158525"
+      },
+      {
+        "title": "The Met",
+        "url": "https://www.metmuseum.org/en/perspectives/tarot-2"
+      },
+      {
+        "title": "Franco Pratesi",
+        "url": "http://trionfi.com/pratesi-cartomancer"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/from-il-matto-to-the-fool/"
+      }
+    ]
+  },
+  {
+    "id": "01-the-magician",
+    "number": 1,
+    "name": "The Magician",
+    "inShort": "skill, willpower, making things happen.",
+    "meaning": "You already have what you need, laid out in front of you. This card is about skill and will, and using them on purpose. Pick one thing and start. It can also mean someone is putting on a show, so notice what you aren’t being shown.",
+    "lola": "“A cup, a knife, a stick and a coin. You have all of that at home. The trick is that he picked one up. And watch the hand he isn’t showing you.”",
+    "history": "He was the lowest trump in the old card game. His Italian name, Bagatto, is often linked to a word for a trifle, a little thing.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "The Morgan Library",
+        "url": "https://ica.themorgan.org/manuscript/page/1/158525"
+      },
+      {
+        "title": "Project AWE",
+        "url": "https://www.projectawe.org/blog/2015/12/2/the-first-tarot-magician-the-artist-the-grail-and-the-pen"
+      },
+      {
+        "title": "Wikipedia on the trull cards",
+        "url": "https://en.wikipedia.org/wiki/Trull_(cards)"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/from-il-bagatto-to-the-magician/"
+      }
+    ]
+  },
+  {
+    "id": "02-the-high-priestess",
+    "number": 2,
+    "name": "The High Priestess",
+    "inShort": "intuition, secrets, what is known but not said.",
+    "meaning": "You know more about this than you’re saying. The answer is quiet, and it won’t shout over your worrying. Wait before you act or explain. Notice what you keep coming back to when nobody’s asking.",
+    "lola": "“She’s holding a letter, and she hasn’t offered to read it to you. She knows. She’s waiting to see if you’ll say it first. Take your time, she isn’t going anywhere.”",
+    "history": "She used to be the Popess, a woman in the Pope’s crown. In 1781 a French writer who believed tarot was Egyptian renamed her. It isn’t Egyptian.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Mary K. Greer",
+        "url": "https://marykgreer.com/2009/11/07/papess-maifreda-visconti-of-the-guglielmites%e2%80%94new-evidence/"
+      },
+      {
+        "title": "Le Tarot",
+        "url": "https://letarot.it/The-Popess-Maifreda_pag_pg272_eng.aspx?lng=ENG"
+      },
+      {
+        "title": "Tarot History Forum",
+        "url": "https://forum.tarothistory.com/viewtopic.php?p=14163"
+      },
+      {
+        "title": "Memorial University journal",
+        "url": "https://journals.library.mun.ca/index.php/bookish/article/download/2829/2300"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-papessa-la-papesse-the-popess-the-high-priestess-in-tarot/"
+      }
+    ]
+  },
+  {
+    "id": "03-the-empress",
+    "number": 3,
+    "name": "The Empress",
+    "inShort": "care, abundance, growing something.",
+    "meaning": "Something is growing, and it needs care more than it needs speed. It could be a person, a home, a piece of work, or you. Feed it. And if you look after everyone else, check who’s looking after you.",
+    "lola": "“Everything around her is growing, and she’s sitting down. People miss that part. You water the plant, and then you sit. They took her crown once and called her Lola. I’d call that a promotion.”",
+    "history": "During the French Revolution, a card maker in Strasbourg took the royalty out of his deck. The Empress lost her crown and became Grand-Mère, Grandmother.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "French Wikipedia",
+        "url": "https://fr.wikipedia.org/wiki/Tarot_de_Marseille"
+      },
+      {
+        "title": "photo of the deck at the French Playing Card Museum",
+        "url": "https://www.flickr.com/photos/dalbera/27015922607"
+      },
+      {
+        "title": "Marselia",
+        "url": "https://marselia.app/tarot-decks/tarot-revolutionnaire-strasbourg"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/limperatrice-the-empress-in-tarot/"
+      }
+    ]
+  },
+  {
+    "id": "04-the-emperor",
+    "number": 4,
+    "name": "The Emperor",
+    "inShort": "order, authority, protection.",
+    "meaning": "This needs some order: a rule, a limit, someone who decides. You may have to be that person. Be firm about what matters and leave the rest alone. Protecting people isn’t the same as controlling them.",
+    "lola": "“He’s been in that chair so long he’s forgotten it’s only a chair. Make the rule, if the house needs one. But a man who has to shout about where he sits is not sure of it.”",
+    "history": "In 1725 a Bologna clergyman made a deck that angered the Pope’s man there. People were arrested, decks were burned, and the Emperor was taken out. Bologna’s decks still go without him.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Treccani encyclopedia",
+        "url": "https://www.treccani.it/enciclopedia/luigi-montieri_(Dizionario-Biografico)/"
+      },
+      {
+        "title": "Bologna city libraries",
+        "url": "http://bimu.comune.bologna.it/biblioweb/mostra-tarocchino-bolognese/lavanzata-audacia-del-1725/"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/limperatore-lempereur-the-emperor-in-tarot/"
+      }
+    ]
+  },
+  {
+    "id": "05-the-hierophant",
+    "number": 5,
+    "name": "The Hierophant",
+    "inShort": "tradition, teachers, doing it the proper way.",
+    "meaning": "There’s a way this is usually done, and someone who can teach you. Ask them. You don’t have to work it all out alone. But a tradition should help you live, so keep what does and question what doesn’t.",
+    "lola": "“There are two keys at his feet, so ask him what they open. Learn the old way properly before you throw it out. And if you only change the hat, people will still kneel.”",
+    "history": "This was simply the Pope. Some card makers swapped him for Jupiter, and in Belgium he became Bacchus, the god of wine, sitting astride a barrel.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Playing-Card Society on Jupiter",
+        "url": "https://i-p-c-s.org/pattern/ps-6.html"
+      },
+      {
+        "title": "Playing-Card Society on Bacchus",
+        "url": "https://i-p-c-s.org/pattern/ps-19.html"
+      },
+      {
+        "title": "Tarot History Forum",
+        "url": "https://www.forum.tarothistory.com/viewtopic.php?p=5037"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/il-papa-le-pape-the-pope-the-hierophant-in-tarot/"
+      }
+    ]
+  },
+  {
+    "id": "06-the-lovers",
+    "number": 6,
+    "name": "The Lovers",
+    "inShort": "love, but also choice.",
+    "meaning": "This is about love, and also about choosing. When you pick one thing you leave another, and the card asks you to do it with your eyes open. Choose what fits who you are, not only what you want tonight.",
+    "lola": "“People smile at this one before I’ve said anything. I tell them to look at the hands, not the faces. Hands forget to pretend. Then I ask what they’d have to put down to hold on.”",
+    "history": "Milan’s Love cards are often read as a real couple, betrothed when she was about seven and he was about thirty. Nobody has proved it’s them.",
+    "status": "debated",
+    "sources": [
+      {
+        "title": "The Morgan Library on the deck",
+        "url": "https://www.themorgan.org/print/186226"
+      },
+      {
+        "title": "The Morgan Library on this card",
+        "url": "https://ica.themorgan.org/manuscript/page/7/158525"
+      },
+      {
+        "title": "Wikipedia on Bianca Maria Visconti",
+        "url": "https://en.wikipedia.org/wiki/Bianca_Maria_Visconti"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/lamore-lamoreux-the-lovers/"
+      }
+    ]
+  },
+  {
+    "id": "07-the-chariot",
+    "number": 7,
+    "name": "The Chariot",
+    "inShort": "drive, control, winning.",
+    "meaning": "You can win this, but only if everything pulls the same way. Right now, part of you may want one thing and part of you another. Decide where you’re going first. Pushing harder won’t fix the steering.",
+    "lola": "“There are two horses on that jeepney, and neither of them is steering. He gets there because he knows his route. Ask who’s driving. Then ask who’s paying for the gas, because that one gets a say too.”",
+    "history": "The warrior in the chariot was once a lady. In Milan’s painted decks from the 1400s a woman rides in it, and people still argue about who she is.",
+    "status": "debated",
+    "sources": [
+      {
+        "title": "Tim Pickerill",
+        "url": "https://themysteriousdeepblack.substack.com/p/the-origins-of-the-tarot"
+      },
+      {
+        "title": "The Ultimate Guide to Tarot",
+        "url": "https://ia600802.us.archive.org/32/items/TheUltimateGuideToTarotABeginner/The%20Ultimate%20Guide%20to%20Tarot%20-%20A%20Beginner.pdf"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/il-carro-le-chariot-the-chariot/"
+      }
+    ]
+  },
+  {
+    "id": "08-strength",
+    "number": 8,
+    "name": "Strength",
+    "inShort": "patience, courage, a gentle hand.",
+    "meaning": "This is the quiet kind of strength. You don’t need to win the argument or force the answer. Stay calm, stay kind, and stay. What you’re facing may be your own temper or fear, and it listens better to patience.",
+    "lola": "“Look where her hands are. They’re right at the lion’s mouth, and she isn’t pulling. She isn’t holding him down. She’s letting him feel heard. It takes longer, and he remembers it.”",
+    "history": "She used to be number 11. British occultists swapped her with Justice so the cards would match the zodiac: the lion for Leo, the scales for Libra.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Wikipedia on the 1909 deck",
+        "url": "https://en.wikipedia.org/wiki/Rider%E2%80%93Waite_Tarot"
+      },
+      {
+        "title": "Sempiternavia",
+        "url": "https://www.sempiternavia.com/tarot-major-arcana/"
+      },
+      {
+        "title": "Franco Pratesi",
+        "url": "http://trionfi.com/pratesi-cartomancer"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-forza-la-force-strength/"
+      }
+    ]
+  },
+  {
+    "id": "09-the-hermit",
+    "number": 9,
+    "name": "The Hermit",
+    "inShort": "solitude, searching, looking inward.",
+    "meaning": "Step back for a while. It’s hard to hear yourself with everyone talking, and this answer is one you find alone. It isn’t a punishment, and it isn’t forever. Take a small light, look honestly, then come back and tell someone.",
+    "lola": "“His lantern only reaches the next step. That’s enough, because he’s old and he isn’t hurrying. When you’re young, you see the light. When you’re my age, you see that he’s still walking.”",
+    "history": "In fifteenth-century Italy he was Time, and he carried an hourglass. By 1557 a French card maker had swapped it for a lantern.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Hermitary",
+        "url": "https://www.hermitary.com/lore/tarot-art-hermit.html"
+      },
+      {
+        "title": "The Tarot Trumps, Some History",
+        "url": "https://tarotchristianbasis.blogspot.com/2016/11/hermit-currently-blank.html"
+      },
+      {
+        "title": "The Morgan Library",
+        "url": "https://www.themorgan.org/node/1114251"
+      },
+      {
+        "title": "The Met",
+        "url": "https://www.metmuseum.org/en/perspectives/tarot-2"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/leremita-lermite-the-hermit/"
+      }
+    ]
+  },
+  {
+    "id": "10-wheel-of-fortune",
+    "number": 10,
+    "name": "Wheel of Fortune",
+    "inShort": "change, luck, what goes around.",
+    "meaning": "Things are turning. If it’s been bad, it moves. If it’s been good, enjoy it and don’t lean on it too hard. You can’t stop the wheel, but you can choose what you do with this turn.",
+    "lola": "“That’s the wheel from the perya, and everyone in line thinks they’ve worked it out. Rich or poor, they all ask me the same thing: how long? I tell them to eat while it’s hot.”",
+    "history": "On the Milan card, the figures around the wheel carry ribbons: I will reign, I reign, I have reigned, I am without reign.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "The Morgan Library",
+        "url": "https://ica.themorgan.org/manuscript/page/9/158525"
+      },
+      {
+        "title": "EBSCO",
+        "url": "https://www.ebsco.com/research-starters/history/imprisonment-and-death-boethius"
+      },
+      {
+        "title": "LitCharts",
+        "url": "https://www.litcharts.com/lit/the-consolation-of-philosophy/summary"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-ruota-della-fortuna-la-roue-de-fortune-the-wheel-of-fortune/"
+      }
+    ]
+  },
+  {
+    "id": "11-justice",
+    "number": 11,
+    "name": "Justice",
+    "inShort": "fairness, truth, consequences.",
+    "meaning": "Look at the facts, including the ones that don’t flatter you. This card is about fairness, and about what follows from what we do. Tell the truth, own your part, and ask for what’s fair. No more, and no less.",
+    "lola": "“People always think she’s angry. She isn’t. She’s only holding the scale up so you can read it too. Everyone wants justice until it’s their turn to step on.”",
+    "history": "In the older French decks, Justice has wings. In the later ones, they’ve turned into the back of her chair.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Thierry Depaulis, The Playing-Card",
+        "url": "https://www.scribd.com/document/523043626/Playing-Card-Thierry-Depaul-is-2"
+      },
+      {
+        "title": "Tarot History Forum",
+        "url": "https://forum.tarothistory.com/viewtopic.php?t=391"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-giustizia-justice/"
+      }
+    ]
+  },
+  {
+    "id": "12-the-hanged-man",
+    "number": 12,
+    "name": "The Hanged Man",
+    "inShort": "pause, surrender, seeing it another way.",
+    "meaning": "You’re stuck, and pushing isn’t helping. So stop pushing for now. Let go of one thing, and look at this from the other side. The pause isn’t wasted. Some problems only make sense upside down.",
+    "lola": "“He’s the wrong way up and his face is calm. The whole town looks up at him, and he’s the only one with a new view. Wait with him a little. See what falls out of your pockets.”",
+    "history": "Italians called him the Traitor. Cities shamed their traitors by having them painted on public walls, sometimes upside down.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "JSTOR Daily",
+        "url": "https://daily.jstor.org/punitive-portraits-of-the-renaissance"
+      },
+      {
+        "title": "Sotheby’s",
+        "url": "https://www.sothebys.com/en/articles/reflections-of-a-world-in-crisis-art-in-florence-circa-1492-1512?locale=fr"
+      },
+      {
+        "title": "Wikipedia on Castagno",
+        "url": "https://en.wikipedia.org/wiki/Andrea_del_Castagno"
+      },
+      {
+        "title": "The Met",
+        "url": "https://www.metmuseum.org/en/perspectives/tarot-2"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/lappeso-le-pendu-the-hanged-man/"
+      }
+    ]
+  },
+  {
+    "id": "13-death",
+    "number": 13,
+    "name": "Death",
+    "inShort": "an ending that makes room for something else.",
+    "meaning": "Something is over, or nearly. This card is rarely about dying. It’s the job, the habit, or the version of you that doesn’t fit anymore. Be sad about it properly. Then clear a space, so something else can come in.",
+    "lola": "“When this card comes, I tell people to breathe first. Then I ask them what’s already over. They nearly always know. They’ve been setting a plate for it.”",
+    "history": "In the famous Milan deck, Death carries a bow and arrow instead of a scythe. Arrows were linked with the plague, because it struck fast and from nowhere.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "National Geographic",
+        "url": "https://www.nationalgeographic.com/history/article/tarot-cards-history-fortune-telling"
+      },
+      {
+        "title": "Global Spiritual Studies",
+        "url": "https://globalspiritualstudies.com/visconti-sforza-death/"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/death-la-morte/"
+      }
+    ]
+  },
+  {
+    "id": "14-temperance",
+    "number": 14,
+    "name": "Temperance",
+    "inShort": "balance, patience, mixing things well.",
+    "meaning": "Go slowly, and mix things with care. You may have too much of one thing and not enough of another: work and rest, or talking and listening. Nothing has to be thrown out. Change a little, see how it tastes, and change it again.",
+    "lola": "“She’s been pouring from one cup to the other, and she hasn’t spilled any. There’s no magic in it, she just isn’t rushing. Too much water, no taste. Too much wine, no memory. Pour slowly.”",
+    "history": "The angel on this card used to be just a woman pouring from one jug into another. The wings came later, in France.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "The Morgan Library",
+        "url": "https://www.themorgan.org/print/186226"
+      },
+      {
+        "title": "Global Spiritual Studies",
+        "url": "https://globalspiritualstudies.com/visconti-sforza-temperance/"
+      },
+      {
+        "title": "Tarot Quest",
+        "url": "https://www.tarotquest.co/en/article-a14-meaning-interpretation-temperance-tarot-card.html"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-temperanza-temperance/"
+      }
+    ]
+  },
+  {
+    "id": "15-the-devil",
+    "number": 15,
+    "name": "The Devil",
+    "inShort": "temptation, habits, chains you could take off.",
+    "meaning": "Something has a hold on you. It might be a habit, money, a person, or wanting to be right. The card isn’t calling you bad. It’s asking what you get out of it, and what it would take to loosen it. You can ask for help with that.",
+    "lola": "“Look at the chain. It’s looser than you’d think, and neither of them has noticed. I don’t scold anyone for this card. I only ask them who else knows.”",
+    "history": "He’s missing from the famous Milan deck. Lost, removed, or never painted? Nobody knows.",
+    "status": "debated",
+    "sources": [
+      {
+        "title": "Wikipedia on the Milan deck",
+        "url": "https://en.wikipedia.org/wiki/Visconti-Sforza_Tarot"
+      },
+      {
+        "title": "Thierry Depaulis, The Playing-Card",
+        "url": "https://www.scribd.com/document/523043626/Playing-Card-Thierry-Depaul-is-2"
+      },
+      {
+        "title": "Marselia",
+        "url": "https://marselia.app/blog/devil-tarot-card-history"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/il-diavolo-le-diable-the-devil/"
+      }
+    ]
+  },
+  {
+    "id": "16-the-tower",
+    "number": 16,
+    "name": "The Tower",
+    "inShort": "sudden change, the truth coming down.",
+    "meaning": "Something that wasn’t built well is coming down, or the truth is coming out. It’s a shock, and it’s loud. Afterwards you’ll see what was holding and what wasn’t. Look after people first. You can rebuild later.",
+    "lola": "“Nobody thanks the lightning. But ask them a year later, and they’ll tell you the stairs never felt right. Build it high to show the neighbours, and the sky will notice too.”",
+    "history": "Rich families in the small town of San Gimignano kept building higher to outdo each other. It once had 72 towers, and 14 still stand.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Italy’s tourism board",
+        "url": "https://www.italia.it/en/tuscany/siena/san-gimignano/things-to-do/san-gimignano-via-francigena"
+      },
+      {
+        "title": "Medievalists.net",
+        "url": "https://www.medievalists.net/2010/04/17/medieval-skyscrapers-the-historic-centre-of-san-gimignano/"
+      },
+      {
+        "title": "Wikipedia on a Maison Dieu",
+        "url": "https://en.wikipedia.org/wiki/God%27s_House_Hospital"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-torre-la-maison-dieu-the-tower/"
+      }
+    ]
+  },
+  {
+    "id": "17-the-star",
+    "number": 17,
+    "name": "The Star",
+    "inShort": "hope, healing, a light to follow.",
+    "meaning": "This is the quiet after a hard time. You can hope again, and you don’t have to earn it. Rest, be honest, and heal at your own speed. Pick one light to walk towards. It’s all right if it’s far.",
+    "lola": "“She’s pouring the water out, and she isn’t worried about running dry. You don’t need the whole map tonight. Three kings had one star between them, and they got there.”",
+    "history": "In Bologna, the Star card shows the Three Kings, who followed the star to Bethlehem. The woman pouring water comes from the French decks.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Playing card collection notes on the Bologna deck",
+        "url": "http://a.trionfi.eu/WWPCM/decks06/d04910/d04910.htm"
+      },
+      {
+        "title": "Franco Pratesi",
+        "url": "http://trionfi.com/pratesi-cartomancer"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/2016/09/21/tarocchi-fine-dalla-torre/"
+      }
+    ]
+  },
+  {
+    "id": "18-the-moon",
+    "number": 18,
+    "name": "The Moon",
+    "inShort": "confusion, dreams, things that aren’t what they seem.",
+    "meaning": "Things aren’t clear, and fear is filling in the gaps. Some of what you’re seeing is real, and some of it is only the dark. Try not to decide tonight. Listen to your gut, then check the facts in the morning.",
+    "lola": "“The road goes between two towers, and you can’t see where it ends. The dogs are barking at the moon, so don’t go by them. Everyone sounds sincere at night. Meet him at noon.”",
+    "history": "In a Paris deck from the 1600s, a man plays a harp to a woman on her balcony by moonlight. We’d call that a harana.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Marselia",
+        "url": "https://marselia.app/tarot-decks/tarot-de-paris"
+      },
+      {
+        "title": "Tarot Forum",
+        "url": "https://tarotforum.net/threads/xviiii-le-soleil.7144/"
+      },
+      {
+        "title": "Playing card collection notes on the Bologna deck",
+        "url": "http://a.trionfi.eu/WWPCM/decks06/d04910/d04910.htm"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/la-luna-la-lune-the-moon/"
+      }
+    ]
+  },
+  {
+    "id": "19-the-sun",
+    "number": 19,
+    "name": "The Sun",
+    "inShort": "joy, clarity, warmth.",
+    "meaning": "This is a good one, plainly. Things are warm, clear and out in the open. Enjoy it without looking for the catch, and share it. If you’ve been hiding something good about yourself, let someone see it today.",
+    "lola": "“The child is on a horse with both arms in the air, and nobody’s telling him to be careful. I’ve seen people get this card and ask me what’s wrong. Nothing’s wrong. Go outside.”",
+    "history": "In Bologna, the Sun shines on a woman spinning thread. Some say she’s one of the Fates, and others say she’s a housewife using the daylight.",
+    "status": "debated",
+    "sources": [
+      {
+        "title": "Playing card collection notes on the Bologna deck",
+        "url": "http://a.trionfi.eu/WWPCM/decks06/d04910/d04910.htm"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/il-sole-le-soleil-the-sun/"
+      }
+    ]
+  },
+  {
+    "id": "20-judgement",
+    "number": 20,
+    "name": "Judgement",
+    "inShort": "a wake-up call, forgiveness, answering for something.",
+    "meaning": "Something is calling you, and you’ve heard it before. Look back honestly, forgive what you can, and answer. This isn’t about being punished. It’s about the day you stop saying “one day” and get up.",
+    "lola": "“They’re getting up with their arms in the air, and the angel hasn’t brought a list. People come in asking to be judged. Most of them only want to be woken up.”",
+    "history": "Early Italian players called this card the Angel. In eighteenth-century Bologna, it meant a wedding, and things getting settled.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "Michael Dummett, The Game of Tarot",
+        "url": "https://www.scribd.com/document/872752824/Michael-Dummett-The-Game-of-Tarot"
+      },
+      {
+        "title": "The Met",
+        "url": "https://www.metmuseum.org/en/perspectives/tarot-2"
+      },
+      {
+        "title": "Wikipedia on the Bologna deck",
+        "url": "https://en.wikipedia.org/wiki/Tarocco_Bolognese"
+      },
+      {
+        "title": "Franco Pratesi",
+        "url": "http://trionfi.com/pratesi-cartomancer"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/giudizio-le-jugement-judgment/"
+      }
+    ]
+  },
+  {
+    "id": "21-the-world",
+    "number": 21,
+    "name": "The World",
+    "inShort": "completion, arrival, a full circle.",
+    "meaning": "You’ve reached the end of something, and it’s whole. Stop and notice before you run to the next thing. You aren’t who you were when you started. Finish it properly, thank whoever helped, and then begin again.",
+    "lola": "“She’s dancing, and the flowers go all the way around her without a gap. You finished. Good. Sit down, eat something, tell someone. Then shuffle.”",
+    "history": "In eighteenth-century Bologna, the World didn’t mean you’d arrived. It meant “a long journey”.",
+    "status": "checked",
+    "sources": [
+      {
+        "title": "The Met",
+        "url": "https://www.metmuseum.org/en/perspectives/tarot-2"
+      },
+      {
+        "title": "Wikipedia on the Bologna deck",
+        "url": "https://en.wikipedia.org/wiki/Tarocco_Bolognese"
+      },
+      {
+        "title": "Franco Pratesi",
+        "url": "http://trionfi.com/pratesi-cartomancer"
+      },
+      {
+        "title": "Tarot Heritage",
+        "url": "https://tarot-heritage.com/from-trionfi-to-majorarcana/il-mondo-le-monde-the-world/"
+      }
+    ]
+  }
+]
