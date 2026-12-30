@@ -1,5 +1,6 @@
 // Loads the drawings by file name, so a finished drawing replaces a stand-in with no code change.
-import { C, Pix, steady } from './pix.ts';
+import { label, letterWord } from './letters.ts';
+import { C, Pix, steady, type Rgb } from './pix.ts';
 
 const FILES = import.meta.glob<string>(['../../art/cards/*.png', '../../art/notebook/*.png'], {
   eager: true, query: '?url', import: 'default',
@@ -18,6 +19,9 @@ async function load(name: string): Promise<Pix> {
   g.drawImage(img, 0, 0);
   return new Pix(canvas.width, canvas.height, g.getImageData(0, 0, canvas.width, canvas.height).data);
 }
+
+/** The size of a card lying on the table in a reading, and on the notebook's first page. */
+export const LAID = { w: 48, h: 84 }, TINY = { w: 32, h: 56 };
 
 /** Fade the ink and wear the edges, in this one place. The original drawings are never changed. */
 function aged(card: Pix, seed: number): Pix {
@@ -39,7 +43,7 @@ function aged(card: Pix, seed: number): Pix {
 }
 
 /** A smaller copy that keeps clean pixels: each new pixel takes the commonest colour under it. */
-export function reduced(from: Pix, w: number, h: number): Pix {
+function reduced(from: Pix, w: number, h: number): Pix {
   const to = new Pix(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const seen = new Map<number, number>();
@@ -59,8 +63,28 @@ export function reduced(from: Pix, w: number, h: number): Pix {
   return to;
 }
 
+/** A card made smaller. Its printed words would smudge, so their strips are cleared and, where they fit, lettered again. */
+function smallCard(face: Pix, w: number, h: number, numeral = '', name = ''): Pix {
+  const card = reduced(face, w, h), k = h / face.h, edge = Math.round(3 * k), wide = w - edge * 2, tall = Math.round(11 * k);
+  const top = Math.round(2.5 * k), end = Math.round(109 * k);
+  card.rect(STRIP, edge, top, wide, tall);
+  if (!name) { card.rect(STRIP, edge, end - tall, wide, tall); return card; }
+  const number = letterWord(numeral, C.bone), title = label(name, C.bone, wide), deep = Math.max(tall, title.h + 3);
+  card.stamp(number, (w - number.w) / 2, top + (tall - number.h) / 2);
+  card.rect(STRIP, edge, end - deep, wide, deep);
+  card.stamp(title, (w - title.w) / 2, end - deep + (deep - title.h) / 2);
+  return card;
+}
+
+/** The dark strips on a faded card. */
+const STRIP: Rgb = [37, 26, 26];
+
 export interface Art {
   faces: Map<string, Pix>;
+  /** The faces, as they lie on the table in a reading. */
+  laid: Map<string, Pix>;
+  /** The faces, on the notebook's first page. */
+  tiny: Map<string, Pix>;
   back: Pix;
   /** The back, at the size of a floating card. */
   floating: Pix;
@@ -70,13 +94,18 @@ export interface Art {
   openBook: Pix;
 }
 
-export async function loadArt(ids: readonly string[]): Promise<Art> {
+export async function loadArt(cards: readonly { id: string; numeral: string; name: string }[]): Promise<Art> {
   const [back, cover, openBook, ...faces] = await Promise.all([
     load('cards/cards-back'), load('notebook/notebook-cover'), load('notebook/notebook-open'),
-    ...ids.map(id => load(`cards/cards-${id}`)),
+    ...cards.map(({ id }) => load(`cards/cards-${id}`)),
   ]);
+  const old = faces.map((face, i) => aged(face, 31 + i * 23));
+  const all = (make: (face: Pix, numeral: string, name: string) => Pix) =>
+    new Map(cards.map(({ id, numeral, name }, i) => [id, make(old[i], numeral, name)]));
   return {
-    faces: new Map(ids.map((id, i) => [id, aged(faces[i], 31 + i * 23)])),
+    faces: all(face => face),
+    laid: all((face, numeral, name) => smallCard(face, LAID.w, LAID.h, numeral, name)),
+    tiny: all(face => smallCard(face, TINY.w, TINY.h)),
     back: aged(back, 537),
     floating: reduced(back, 38, 67),
     lying: reduced(back, 44, 58),

@@ -9,48 +9,61 @@ export interface Table {
   rippleFrom: number;
   /** The middle of the flame's glass. */
   lamp: { x: number; y: number };
+  /** Where the deck is now. It slides between home and aside. */
   deck: { x: number; y: number; w: number; h: number };
+  home: { x: number; y: number };
+  /** Out of the way, for a reading. */
+  aside: { x: number; y: number };
   book: { x: number; y: number; w: number; h: number };
+  /** The loose sampaguita, on its own so it can be cleared away. */
+  strand: { pix: Pix; x: number; y: number };
   /** Colours without any light on them. */
   colours: Pix;
   /** How much of the lamp reaches each pixel, before shadows. */
   reach: Float32Array;
   /** Shadows: 1 is none. */
   shade: Float32Array;
+  /** The same, without the notebook's shadow. */
+  clearShade: Float32Array;
 }
 
 export function buildTable(w: number, h: number): Table {
   const cx = w >> 1, top = Math.round(h * 0.36), lamp = { x: cx - 52, y: top - 20 };
   const g = new Pix(w, h), rnd = steady(5), t = top;
   const book = { x: cx - 80, y: Math.max(t + 24, Math.min(t + 42, h - 172)), w: 96, h: 128 };
-  const deck = { x: cx + 28, y: Math.min(t + 92, h - 104), w: 44, h: 58 };
+  const home = { x: cx + 28, y: Math.min(t + 92, h - 104) }, aside = { x: cx + 38, y: t + 33 };
+  const strand = { pix: new Pix(64, 32), x: cx + 58 - 40, y: t + 50 - 14 };
 
   g.rect(C.ink, 0, 0, w, h);
   wood(g, t, rnd);
   oilLamp(g, lamp.x, t + 22);
   const nx = cx + 58, ny = t + 16;
   santoNino(g, nx, ny);
-  sampaguita(g, nx, ny, cx + 58, t + 50);
+  garland(g, nx, ny);
+  looseStrand(strand.pix, 40, 14);
 
-  const shade = new Float32Array(w * h).fill(1);
-  const dark = (v: number, points: [number, number][]) =>
-    eachInShape(points, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) shade[y * w + x] = Math.min(shade[y * w + x], v); });
+  const clearShade = new Float32Array(w * h).fill(1);
+  const dark = (v: number, points: [number, number][], on = clearShade) =>
+    eachInShape(points, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) on[y * w + x] = Math.min(on[y * w + x], v); });
   // every shadow falls away from the lamp
-  dark(0.47, [[nx - 10, ny + 5], [nx + 13, ny + 5], [nx + 80, ny + 22], [nx + 58, ny + 34]]);
-  dark(0.4, [[book.x + book.w, book.y + 6], [book.x + book.w + 9, book.y + 13], [book.x + book.w + 9, book.y + book.h + 8],
-    [book.x + 9, book.y + book.h + 8], [book.x + 2, book.y + book.h], [book.x + book.w, book.y + book.h]]);
+  // the lamp stands level with him, so his falls straight across the table
+  dark(0.47, [[nx - 8, ny + 5], [nx + 13, ny - 4], [nx + 84, ny - 3], [nx + 84, ny + 11], [nx + 13, ny + 6]]);
   dark(0.55, [[lamp.x - 16, t + 27], [lamp.x + 17, t + 27], [lamp.x + 12, t + 31], [lamp.x - 11, t + 31]]);
   // everything past the table falls into darkness
-  for (let i = 0; i < t * w; i++) if (g.data[i * 4] === C.ink[0]) shade[i] = 0.2;
+  for (let i = 0; i < t * w; i++) if (g.data[i * 4] === C.ink[0]) clearShade[i] = 0.2;
   // the side of the Santo Nino turned away from the flame
   dark(0.72, [[nx + 2, ny - 57], [nx + 18, ny - 50], [nx + 18, ny - 3], [nx + 2, ny - 3]]);
+
+  const shade = clearShade.slice();
+  dark(0.4, [[book.x + book.w, book.y + 6], [book.x + book.w + 9, book.y + 13], [book.x + book.w + 9, book.y + book.h + 8],
+    [book.x + 9, book.y + book.h + 8], [book.x + 2, book.y + book.h], [book.x + book.w, book.y + book.h]], shade);
 
   const reach = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const dx = (x - lamp.x) / 118, dy = (y - lamp.y) / (y > t ? 132 : 92);
     reach[y * w + x] = 1 / (1 + 1.6 * (dx * dx + dy * dy));
   }
-  return { w, h, cx, top, rippleFrom: t + 28, lamp, deck, book, colours: g, reach, shade };
+  return { w, h, cx, top, rippleFrom: t + 28, lamp, deck: { ...home, w: 44, h: 58 }, home, aside, book, strand, colours: g, reach, shade, clearShade };
 }
 
 function wood(g: Pix, t: number, rnd: () => number) {
@@ -136,14 +149,21 @@ function santoNino(g: Pix, x: number, y: number) {
   g.rect(C.cream, x + 11, y - 34, 3);
 }
 
-function sampaguita(g: Pix, nx: number, ny: number, x: number, y: number) {
-  const bud = (bx: number, by: number) => {
-    g.oval(C.ash, bx + 0.6, by + 0.8, 1.6);
-    g.oval(C.bone, bx, by, 1.3);
-  };
-  for (let a = 0; a < Math.PI; a += 0.2) bud(nx - Math.cos(a) * 15, ny + 1 + Math.sin(a) * 6);
-  for (let a = 0; a < 6.28; a += 0.17) bud(x + Math.cos(a) * 19 + Math.sin(a * 3), y + Math.sin(a) * 9);
-  for (let i = 0; i < 7; i++) bud(x - 16 - i * 2.6, y + 6 + i * 1.6 + Math.sin(i) * 1.2);
+/** One sampaguita bud. */
+function bud(g: Pix, x: number, y: number) {
+  g.oval(C.ash, x + 0.6, y + 0.8, 1.6);
+  g.oval(C.bone, x, y, 1.3);
+}
+
+/** The sampaguita at the Santo Nino's feet. It stays with him. */
+function garland(g: Pix, nx: number, ny: number) {
+  for (let a = 0; a < Math.PI; a += 0.2) bud(g, nx - Math.cos(a) * 15, ny + 1 + Math.sin(a) * 6);
+}
+
+/** The strand lying loose on the table. */
+function looseStrand(g: Pix, x: number, y: number) {
+  for (let a = 0; a < 6.28; a += 0.17) bud(g, x + Math.cos(a) * 19 + Math.sin(a * 3), y + Math.sin(a) * 9);
+  for (let i = 0; i < 7; i++) bud(g, x - 16 - i * 2.6, y + 6 + i * 1.6 + Math.sin(i) * 1.2);
   for (const [dx, dy] of [[-22, -1], [17, -5], [4, 9]]) g.rect(C.leaf, x + dx, y + dy, 4, 2);
   g.oval(C.cream, x - 35, y + 18, 2);
 }

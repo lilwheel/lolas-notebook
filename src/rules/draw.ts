@@ -40,17 +40,23 @@ export interface Deal {
 
 const pickOne = <T>(rng: Rng, from: readonly T[]) => from[Math.floor(rng() * from.length)];
 
+/** The same cards in a new order, every order equally likely. */
+export function shuffled(rng: Rng, deck: readonly string[]): string[] {
+  const order = [...deck];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 /**
  * Shuffle, then cut in three. The card is whatever lies on top of the chosen pile.
  * On the day's first draw only cards not yet found may lie on top, so the notebook can be
  * finished in 22 days. When fewer than three are left, piles share a top card.
  */
 export function shuffleAndCut(rng: Rng, deck: readonly string[], p: Progress, today: string): Deal {
-  const order = [...deck];
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+  const order = shuffled(rng, deck);
   const topAt = [PILES[0] - 1, PILES[0] + PILES[1] - 1, DECK_SIZE - 1];
   const isNew = (id: string) => !p.kept[id];
   const onlyNew = isFirstDraw(p, today) && order.some(isNew);

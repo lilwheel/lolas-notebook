@@ -35,9 +35,9 @@ come back tomorrow. Everything else waits.
    the table, float in front of them and shuffle on their own, faster the longer they hold.
 3. **Let go.** The cards gather into one floating deck.
 4. **Cut.** The deck splits into three piles, hovering side by side.
-5. **Choose.** The player taps the pile that goes on top. The other two drop back to the
-   table.
-6. **Draw.** The top card of that pile slides forward, still face down.
+5. **Choose.** The player picks the order: the first pile tapped goes to the bottom, the next in the
+   middle, the last on top. They make one deck again.
+6. **Draw.** The top card of that deck slides forward, still face down.
 7. **Reveal.** The player taps it and it flips. The room goes dark, and the card comes up
    large in the centre so the art gets its moment.
 8. **Read.** The card moves to the left and the writing appears on the right, in this order:
@@ -55,7 +55,7 @@ Rules:
   this card" until midnight.
 - For the day's first draw, new cards come first. Until all 22 are kept, never repeat a kept
   one, so the notebook can be finished in 22 days. Later draws can be any card.
-- **The choice is real.** The shuffle sets the order, and the chosen pile's top card is
+- **The choice is real.** The shuffle sets the order, and the top card of the last pile picked is
   the card. Never pick the card first and fake the cut.
 - To keep new cards coming first, only cards not yet found can end up on top of a pile.
   When fewer than three are left, two piles may share a top card. This is for the first draw only.
@@ -78,7 +78,7 @@ Rules:
 ### The notebook
 - Its name is **Mga kwento ni Lola**, on the cover and on the first page. The app itself is
   still called Lola's Notebook.
-- Tapping the notebook on the table opens it. An "Open notebook" button does the same.
+- Tapping the notebook on the table opens it. (The "Open notebook" button went in phase 2.)
 - First page: 22 spaces, in card order. Kept cards show their picture. Missing ones show a
   dashed outline with the number only.
 - Tapping a card opens its page: the card, its date, meaning, Lola's words, what the player
@@ -193,7 +193,7 @@ Animation is half of this project. Follow docs/animation-guide.md, and give it r
 | Later | Why it waits |
 |---|---|
 | Daily notification (X.1) | A static page can't send one by itself. It needs a small scheduled sender and a stored sign-up for each phone. |
-| Reading for yourself with several cards | Get the one-card ritual right first. |
+| Reading with several cards | Get the one-card ritual right first. Now planned in phase-2-reading-mode.md. |
 | Reversed cards | Planned as a second lap, once all 22 are found. See docs/reversed-cards.md. |
 | The other 56 cards | Their stories haven't been researched. |
 | A true home screen widget | It needs a native app, and Ceej doesn't want app store fees for now. |

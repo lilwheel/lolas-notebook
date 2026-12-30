@@ -48,11 +48,13 @@ plan wins. Tick these off here as you go, so the next session knows where to car
 - [x] **2. Plan.** Play the mock-up in a browser. Write a short plan in plain words.
       **STOP: he approves it.**
 - [x] **3. Build**, in the order the plan sets.
-- [ ] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
+- [x] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
       **STOP: ask A2 and A3.**
 - [ ] **5. Lola's words.** **STOP: ask A4.**
 - [x] **6. GitHub.** **STOP: ask A5 to A7**, then walk him through the set-up. Nothing leaves
       his computer before A5 is answered.
+- [ ] **Phase 2.** Follow [its plan](docs/phase-2-reading-mode.md). It comes before step 5, because Ceej
+      paused Lola's words for it.
 - [ ] **7. Finish.** Run every check in section 9 of the plan. Open a pull request.
       **STOP: he tests it and merges it himself.**
 - [ ] **8. After it's live.** Open the real address, check it works, and give him the link.
@@ -85,6 +87,7 @@ If GitHub asks him to sign in, he does that himself, in the browser.
 |---|---|
 | CLAUDE.md | The rules you load every session |
 | docs/phase-x-0-lolas-notebook.md | The plan: what to build, and when it's done |
+| docs/phase-2-reading-mode.md | The second plan: the pixel notebook, then reading for someone |
 | docs/lolas-notebook-mock-up.html | The mock-up he has played and likes. Match it. Don't build on its code |
 | docs/animation-guide.md | How things move, the light, the particles, and the limits |
 | docs/card-text.md | What every card says on screen |
@@ -92,7 +95,7 @@ If GitHub asks him to sign in, he does that himself, in the browser.
 | docs/reversed-cards.md | Research for a later phase. **Don't build it now** |
 | art/cards/ | 22 cards and the card back, 64 x 112 each |
 | art/notebook/ | Stand-ins for the notebook cover, open notebook and app icon |
-| src/ | The app: rules/, content/, picture/ and ui/ are kept apart. ritual.ts joins them |
+| src/ | The app: rules/, content/, picture/ and ui/ are kept apart. ceremony.ts, ritual.ts (daily) and reading.ts join them |
 | scripts/, tests/ | Makes the content file and the icons, and checks everything |
 | fonts/ | Alegreya and Kalam, with their open licences |
 | for-ceej/ | Three pages he can draw on. Never goes to GitHub |

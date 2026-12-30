@@ -1,11 +1,11 @@
-type Child = Node | string | null | false;
+type Child = Node | string | null | undefined | false;
 
 /** Build an element. Text always goes in as text, never as HTML. */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const made = Object.assign(document.createElement(tag), props);
-  made.append(...children.filter(c => c !== null && c !== false));
+  made.append(...children.filter(c => c != null && c !== false));
   return made;
 }
 

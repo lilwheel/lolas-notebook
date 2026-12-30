@@ -1,6 +1,7 @@
 // Paints the table, the lamp and the cards, one small grid of pixels scaled up by whole numbers.
 import { Air } from './air.ts';
-import type { Art } from './art.ts';
+import { LAID, type Art } from './art.ts';
+import { LIT, stepOf } from './light.ts';
 import { Dust, Embers, type Box } from './motes.ts';
 import { C, Pix, type Rgb } from './pix.ts';
 import { buildTable, type Table } from './table.ts';
@@ -12,15 +13,6 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const sway = (t: number) => Math.sin(t * 1.7) + Math.sin(t * 3.3 + 1.5) * 0.5 + Math.sin(t * 7.1 + 0.3) * 0.25;
 
 const BUSY_FRAME = 1000 / 24, QUIET_FRAME = 1000 / 12;
-const LEVELS = 11;
-/** Spreads the steps of light into a fine weave instead of hard bands. */
-const WEAVE = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - 0.5) * 0.95);
-/** For each step of light, what every shade of red, green and blue becomes. Dim light turns warm. */
-const LIT = Array.from({ length: LEVELS + 2 }, (_, level) => {
-  const q = level / LEVELS;
-  const table = (f: (v: number) => number) => Uint8ClampedArray.from({ length: 256 }, (_, v) => f(v));
-  return [table(v => v * q * 1.16 + 5), table(v => v * q ** 1.14 + 3), table(v => v * q ** 1.45 + 6)] as const;
-});
 
 /** The one card being shown to the player. */
 export interface Shown extends Box {
@@ -43,6 +35,14 @@ export class Scene {
   veil = 0;
   /** 0 closed on the table, 1 open in front of you */
   bookOpen = 0;
+  /** 0 the everyday table, 1 cleared for a reading */
+  cleared = 0;
+  /** The cards of a reading, in the order they were laid. */
+  readonly laid: string[] = [];
+  /** Which of them is held up instead of lying there, or -1 */
+  taken = -1;
+  /** 0 lying there, 1 faded away */
+  private laidGone = 0;
   /** Where the band of lamplight is on the card, or -1 */
   glint = -1;
   /** Called about twice a second or faster while the cards turn, for the sound. */
@@ -57,7 +57,7 @@ export class Scene {
   private readonly turned = new Map<number, Turned>();
   private image!: ImageData;
   private frame!: Pix;
-  /** What each pixel belongs to: 0 the table, 1 a floating card, 2 the shown card, 3 the lifted notebook */
+  /** What each pixel belongs to: 0 the table, 1 a floating card, 2 the shown card, 3 the lifted notebook, 4 a card of a reading */
   private owner!: Uint8Array;
   private own!: Float32Array;
   private lifted!: Float32Array;
@@ -95,6 +95,7 @@ export class Scene {
     this.canvas.style.width = `${(w * s) / d}px`;
     this.canvas.style.height = `${(h * s) / d}px`;
     this.table = buildTable(w, h);
+    this.slideDeck();
     this.image = this.out.createImageData(w, h);
     this.frame = new Pix(w, h, this.image.data);
     this.owner = new Uint8Array(w * h);
@@ -126,6 +127,50 @@ export class Scene {
 
   wait(ms: number) {
     return this.tween(ms, () => {});
+  }
+
+  /** Where a card of a reading lies: three in a row, below the deck. */
+  slot(i: number): Box {
+    const { cx, top, h } = this.table;
+    return { x: cx - 82 + i * 58, y: Math.min(top + 96, h - LAID.h - Math.round(112 / this.scale)), ...LAID };
+  }
+
+  private slideDeck() {
+    const { deck, home, aside } = this.table;
+    deck.x = mix(home.x, aside.x, this.cleared);
+    deck.y = mix(home.y, aside.y, this.cleared);
+  }
+
+  /** Clear the table for a reading (1), or put it back (0). Cards already laid are swept away too. */
+  async sweep(to: 0 | 1) {
+    const { book, strand } = this.table, from = this.cleared, things: Box[] = this.laid.map((_, i) => this.slot(i));
+    if (to !== from) things.push(book, { x: strand.x, y: strand.y, w: strand.pix.w, h: strand.pix.h });
+    if (!this.calm) this.embers.loosen(things);
+    this.dipFlame(0.7);
+    await this.tween(900, t => {
+      this.cleared = mix(from, to, t);
+      this.laidGone = t;
+      this.slideDeck();
+    });
+    this.laid.length = 0;
+    this.laidGone = 0;
+    if (!this.calm) this.embers.pop();
+    await this.wait(350);
+  }
+
+  /** The table as it looks now, without the buttons, for keeping. */
+  picture(): HTMLCanvasElement {
+    this.flicker = this.dip = 1;
+    this.paint();
+    const { cx, top, w: all } = this.table, w = Math.min(all, 196), x = Math.round(cx - w / 2), y = Math.max(0, top - 60);
+    const h = Math.min(this.table.h, this.slot(0).y + LAID.h + 16) - y, times = Math.ceil(1080 / w);
+    const canvas = document.createElement('canvas');
+    canvas.width = w * times;
+    canvas.height = h * times;
+    const g = canvas.getContext('2d')!;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(this.canvas, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    return canvas;
   }
 
   liftDeck() {
@@ -212,6 +257,7 @@ export class Scene {
         if (by > 0) to.set(from.subarray(y * row, (y + 1) * row - by), y * row + by);
         else if (by < 0) to.set(from.subarray(y * row - by, (y + 1) * row), y * row);
       }
+    this.stampFading(t.strand.pix, t.strand.x, t.strand.y, this.cleared);
     if (!air)
       for (let i = 0; i < 5; i++) {
         const x = Math.round(t.deck.x - i * 0.6), y = Math.round(t.deck.y - i * 1.2);
@@ -220,9 +266,33 @@ export class Scene {
       }
     const k = Math.min(1, this.bookOpen * 2), book = this.bookOpen < 0.5 ? art.cover : art.openBook;
     const x = Math.round(mix(t.book.x, t.cx - book.w / 2, k)), y = Math.round(mix(t.book.y, (t.h - book.h) / 2, k));
-    frame.stamp(book, x, y);
+    this.stampFading(book, x, y, this.cleared);
+    this.laid.forEach((id, i) => { if (i !== this.taken) this.paintLaid(id, this.slot(i)); });
     // once it's off the table, the shadows lying there no longer fall on it
     if (k > 0) for (let j = Math.max(0, y); j < Math.min(t.h, y + book.h); j++) this.owner.fill(3, j * t.w + Math.max(0, x), j * t.w + Math.min(t.w, x + book.w));
+  }
+
+  private paintLaid(id: string, { x, y, w, h }: Box) {
+    const { w: across } = this.table, d = this.frame.data;
+    // its shadow fades with it
+    for (let j = y + 3; j < y + 3 + h; j++) for (let i = x + 2; i < x + 2 + w; i++) {
+      const p = (j * across + i) * 4;
+      for (let k = 0; k < 3; k++) d[p + k] = mix(C.ink[k], d[p + k], this.laidGone);
+    }
+    if (this.laidGone < 0.5) for (let j = y; j < y + h; j++) this.owner.fill(4, j * across + x, j * across + x + w);
+    this.stampFading(this.art.laid.get(id)!, x, y, this.laidGone);
+  }
+
+  /** A thing on the table, fading away as `gone` goes from 0 to 1. */
+  private stampFading(pix: Pix, x: number, y: number, gone: number) {
+    if (gone <= 0) return this.frame.stamp(pix, x, y);
+    if (gone >= 1) return;
+    const { w, h } = this.table, to = this.frame.data, from = pix.data;
+    for (let j = 0; j < pix.h; j++) for (let i = 0; i < pix.w; i++) {
+      const s = (j * pix.w + i) * 4, px = x + i, py = y + j, d = (py * w + px) * 4;
+      if (from[s + 3] < 128 || px < 0 || py < 0 || px >= w || py >= h) continue;
+      for (let k = 0; k < 3; k++) to[d + k] = mix(from[s + k], to[d + k], gone);
+    }
   }
 
   private paintAir(air: Air) {
@@ -313,7 +383,7 @@ export class Scene {
 
   /** The lamp is the only light. Everything painted so far is seen by it. */
   private light() {
-    const { reach, shade, w, h, lamp } = this.table, { owner, own, lifted, air, card } = this, d = this.frame.data;
+    const { reach, shade, clearShade, w, h, lamp } = this.table, unshadowed = Math.min(1, this.cleared * 1.2), { owner, own, lifted, air, card } = this, d = this.frame.data;
     const glow = Math.max(air ? air.lift * (1 - air.down) * 0.45 : 0, card ? card.lift : 0);
     const power = this.flicker * this.dip * 1.18, room = 1 - this.veil * 0.86;
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
@@ -321,12 +391,13 @@ export class Scene {
       let v: number;
       if (owner[i] === 2) v = mix(far, own[i], glow);
       else {
-        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1 : shade[i]);
+        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1 : mix(shade[i], clearShade[i], unshadowed));
+        // the cards of a reading are turned to the lamp, so all three can be read
+        if (owner[i] === 4) v = (0.55 + far * 0.35) * (1 - glow * 0.5);
         if (owner[i] === 1) v = mix(far * 0.9, own[i] * (1.05 - (0.35 * Math.max(0, x - lamp.x)) / 170), lifted[i]);
         v *= room;
       }
-      const level = clamp(Math.round(v * power * LEVELS + WEAVE[(y & 3) * 4 + (x & 3)]), 0, LEVELS + 1);
-      const [r, g, b] = LIT[level], p = i * 4;
+      const [r, g, b] = LIT[stepOf(v * power, x, y)], p = i * 4;
       d[p] = r[d[p]];
       d[p + 1] = g[d[p + 1]];
       d[p + 2] = b[d[p + 2]];
@@ -414,6 +485,6 @@ export class Scene {
 const EMBER_DEEP: Rgb = [255, 186, 96], EMBER_PALE: Rgb = [255, 214, 140];
 
 const pickState = (a: Air) => ({
-  lift: a.lift, ring: a.ring, split: a.split, drop: a.drop, forward: a.forward, down: a.down,
-  speed: a.speed, picked: a.picked, gone: a.gone, time: a.time,
+  lift: a.lift, ring: a.ring, split: a.split, picks: a.picks, stacked: a.stacked, join: a.join, down: a.down,
+  speed: a.speed, gone: a.gone, time: a.time,
 });

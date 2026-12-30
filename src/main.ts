@@ -1,15 +1,23 @@
-import { CARD_IDS } from './content/cards.ts';
+import { CARD_IDS, CARDS, numeral } from './content/cards.ts';
 import { loadArt } from './picture/art.ts';
 import { Scene } from './picture/scene.ts';
+import { Ceremony } from './ceremony.ts';
+import { Reading } from './reading.ts';
 import { Ritual } from './ritual.ts';
 import { deviceStorage, Store } from './rules/store.ts';
 import { byId } from './ui/dom.ts';
 import { workOffline } from './ui/install.ts';
+import { Keepsake } from './ui/keepsake.ts';
+import { Notes } from './ui/notes.ts';
 import { Sound } from './ui/sound.ts';
 
 workOffline();
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const art = await loadArt(CARD_IDS);
+const art = await loadArt(CARDS.map(c => ({ id: c.id, numeral: numeral(c), name: c.name })));
 const scene = new Scene(byId<HTMLCanvasElement>('table'), art, lessMotion.matches);
 lessMotion.addEventListener('change', () => { scene.calm = lessMotion.matches; });
-new Ritual(scene, art, new Store(deviceStorage(), CARD_IDS), new Sound()).begin();
+const sound = new Sound(), table = new Ceremony(scene, sound), notes = new Notes(), keepsake = new Keepsake();
+const daily = new Ritual(table, notes, keepsake, scene, art, new Store(deviceStorage(), CARD_IDS), sound);
+const reading = new Reading(table, notes, keepsake, scene, sound, () => daily.back());
+byId('mode').onclick = () => (reading.isOn ? reading.leave() : reading.enter());
+daily.begin();

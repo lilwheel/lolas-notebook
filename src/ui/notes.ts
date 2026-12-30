@@ -5,10 +5,11 @@ import { byId, el } from './dom.ts';
 
 export const ANSWER_LIMIT = 120;
 
-/** "Where this comes from": a small link that opens the sources. */
-export const sourcesOf = (card: Card) =>
+/** A small link that opens the sources. */
+export const FROM = 'Where this comes from';
+export const sourcesOf = (card: Card, label: Node | string = FROM) =>
   el('details', {},
-    el('summary', { textContent: 'Where this comes from' }),
+    el('summary', {}, label),
     card.status === 'debated' && el('p', { textContent: 'The experts don’t agree on this one.' }),
     el('ul', {}, ...card.sources.map(s => el('li', {}, el('a', { href: s.url, textContent: s.title, target: '_blank', rel: 'noopener noreferrer' })))));
 
@@ -28,6 +29,16 @@ export class Notes {
       el('div', {}, el('label', { htmlFor: 'answer', textContent: 'What do you think the cards said to you?' }), this.input),
     );
     [...this.box.children].forEach((e, i) => (e as HTMLElement).style.setProperty('--i', String(i)));
+  }
+
+  /** Only what helps someone read the card for another person. */
+  guide(card: Card) {
+    this.input = null;
+    this.box.replaceChildren(
+      el('h2', { textContent: card.name }),
+      el('p', { textContent: card.meaning }),
+      el('p', { textContent: card.lola, className: 'lola' }),
+    );
   }
 
   get answer() {

@@ -54,6 +54,8 @@ export class Embers {
     x: 0, y: 0, vx: 0, vy: 0, glow: 0, free: 0, behind: 0, phase: i * 2.399,
   }));
   private scattered = true;
+  /** The things they are rising from, while the table is cleared. */
+  private leaving: Box[] = [];
 
   /** They rise from around the lamp as the deck lifts. */
   rouse(lamp: { x: number; y: number }) {
@@ -65,14 +67,35 @@ export class Embers {
     });
   }
 
+  /** These things are fading. Specks come loose all over them and drift up. */
+  loosen(things: Box[]) {
+    this.scattered = false;
+    this.leaving = things;
+    this.all.forEach((s, i) => {
+      const { x, y, w, h } = things[i % things.length];
+      Object.assign(s, { x: x + w * ((i * 0.7549) % 1), y: y + h * ((i * 0.5698) % 1), vx: 0, vy: 0, glow: 0, free: 0, behind: 0 });
+    });
+  }
+
+  /** Then a small burst where each thing was, and nothing. */
+  pop() {
+    this.all.forEach((s, i) => {
+      const { x, y, w, h } = this.leaving[i % this.leaving.length];
+      this.fling(s, x + w / 2, y + h / 2, 0.5);
+    });
+    this.leaving = [];
+    this.scattered = true;
+  }
+
   burst(x: number, y: number) {
-    for (const s of this.all) {
-      if (s.glow < 0.05) continue;
-      const a = Math.atan2(s.y - y, s.x - x) + (Math.random() - 0.5) * 1.5, v = 50 + Math.random() * 190;
-      s.vx = Math.cos(a) * v;
-      s.vy = Math.sin(a) * v;
-      s.free = 0.7 + Math.random() * 0.5;
-    }
+    for (const s of this.all) if (s.glow >= 0.05) this.fling(s, x, y, 1);
+  }
+
+  private fling(s: Ember, x: number, y: number, force: number) {
+    const a = Math.atan2(s.y - y, s.x - x) + (Math.random() - 0.5) * 1.5, v = (50 + Math.random() * 190) * force;
+    s.vx = Math.cos(a) * v;
+    s.vy = Math.sin(a) * v;
+    s.free = (0.7 + Math.random() * 0.5) * force;
   }
 
   /** The card is being put away. None of them travel with it. */
@@ -82,6 +105,7 @@ export class Embers {
   }
 
   step(dt: number, time: number, cx: number, air: Air | null, card: Box | null) {
+    if (this.leaving.length) return this.driftUp(dt, time);
     this.all.forEach((s, i) => {
       const stays = i % 3 === 0 && i % 9 > 0 && !this.scattered;
       const behind = air && !this.scattered && (!card || s.free > 0) ? Math.min(1, air.split * 1.6) : 0;
@@ -104,7 +128,7 @@ export class Embers {
         pull = 4 + (i % 4);
       } else if (air) {
         const c = air.cards[i % air.cards.length], a = s.phase + time * (1.1 + (i % 4) * 0.35);
-        const wide = air.gap * (1 - air.forward * 0.6) + 42;
+        const wide = air.gap * (1 - air.join * 0.6) + 42;
         x = mix(c.x + Math.cos(a) * c.to.w * (0.62 + (i % 6) * 0.11), cx + roam(i, s.phase, time) * wide, air.split);
         y = mix(c.y + Math.sin(a) * c.to.w * 1.76 * (0.56 + (i % 5) * 0.08),
           air.midY + roam(i + 3, s.phase * 1.7 + 2, time) * 68, air.split);
@@ -116,6 +140,17 @@ export class Embers {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.glow += (glow - s.glow) * Math.min(1, dt * 2.6);
+    });
+  }
+
+  /** Half of them, each at its own pace. */
+  private driftUp(dt: number, time: number) {
+    this.all.forEach((s, i) => {
+      s.vx = Math.sin(time * 2 + s.phase) * 7;
+      s.vy = -5 - (i % 5) * 4;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.glow += ((i % 2 ? 0.95 : 0) - s.glow) * Math.min(1, dt * 5);
     });
   }
 }
