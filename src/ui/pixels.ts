@@ -69,6 +69,9 @@ const GEAR = ['....###....', '.##.###.##.', '.#########.', '..###.###..', '####.
 /** The wheel, for settings. */
 export const gear = () => drawing(drawn(GEAR));
 
+/** The X that closes things. */
+export const cross = () => drawing(drawn(['#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#']));
+
 const SWITCH = ['################', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '################'];
 
 /** A switch: the knob sits right and gold when on, left and grey when off. */

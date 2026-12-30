@@ -29,6 +29,7 @@ function emptySpace(number: string): Pix {
 
 export class Book {
   private readonly box = byId('book');
+  private readonly tab = byId('close');
   private readonly art: Art;
   private readonly source: BookSource;
 
@@ -46,12 +47,19 @@ export class Book {
 
   close() {
     this.box.hidden = true;
+    this.tab.classList.remove('tab');
+    this.tab.style.left = this.tab.style.top = '';
     this.box.replaceChildren();
   }
 
   /** Draw the page to fill the screen it has. */
   fit() {
     const { w, h } = snapToGrid(this.box);
+    // the X is a tab sticking up from the page's own corner, clear of the writing
+    const { style } = this.tab, { offsetLeft, offsetTop, offsetWidth } = this.box;
+    this.tab.classList.add('tab');
+    style.left = `${offsetLeft + offsetWidth - 60}px`;
+    style.top = `${offsetTop - 44}px`;
     this.box.style.backgroundImage = `url(${toCanvas(drawPaper(w, h)).toDataURL()})`;
   }
 

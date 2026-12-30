@@ -4,7 +4,7 @@ import { topOfPile } from './picture/air.ts';
 import type { Box } from './picture/motes.ts';
 import type { Scene, Shown } from './picture/scene.ts';
 import { restack, shuffled } from './rules/draw.ts';
-import { Bar } from './ui/bar.ts';
+import { Bar, type Choice } from './ui/bar.ts';
 import { byId } from './ui/dom.ts';
 import { setPixelSize } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
@@ -54,6 +54,7 @@ export class Ceremony {
     setPixelSize(scene.scale);
     addEventListener('resize', () => this.resized());
     this.bar.onSwitch = () => this.mode.resized();
+    this.bar.onTap = () => { if (this.step === 'ask' && this.bar.isGuiding) this.bar.goOn(); };
     this.listenToTable();
   }
 
@@ -102,8 +103,12 @@ export class Ceremony {
   private touched(x: number, y: number, hold: () => void) {
     // only while the table is quiet
     if (['ask', 'rest', 'draw', 'done'].includes(this.step) && this.scene.tapNino(x, y)) return;
-    // without the guide text nobody is asked for a question first, so the cards are ready at once
-    if (this.step === 'ask' && !this.bar.isGuiding) this.rest('Press and hold the cards.');
+    if (this.step === 'ask') {
+      // a tap anywhere moves the opening lines on
+      if (this.bar.isGuiding) return this.bar.goOn();
+      // without the guide text nobody is asked for a question first, so the cards are ready at once
+      this.rest('Press and hold the cards.');
+    }
     if (this.step === 'turn') void this.turn();
     else if (this.step === 'rest') {
       if (this.scene.calm) return this.shuffleForMe();
@@ -172,8 +177,23 @@ export class Ceremony {
 
   private askForPile() {
     const { picks } = this.scene.air!, left = ([0, 1, 2] as const).filter(p => !picks.includes(p));
-    this.bar.show(CUT[picks.length], left.map(p => [PILE_NAMES[p], () => this.pick(p), 'byTouch']));
+    const choices = left.map((p): Choice => [PILE_NAMES[p], () => this.pick(p), 'byTouch']);
+    if (picks.length) choices.push(['Undo', () => this.undoPick()]);
+    this.bar.show(CUT[picks.length], choices);
     this.bar.focus();
+  }
+
+  /** The last pile picked goes back to its place. */
+  private async undoPick() {
+    const { air } = this.scene;
+    if (this.step !== 'cut' || this.isStacking || !air?.picks.length) return;
+    this.isStacking = true;
+    const pile = air.picks[air.picks.length - 1];
+    this.sound.snap();
+    await this.scene.tween(450, t => { air.stacked[pile] = 1 - t; });
+    air.picks.pop();
+    this.isStacking = false;
+    if (this.step === 'cut') this.askForPile();
   }
 
   private async pick(pile: Pile) {

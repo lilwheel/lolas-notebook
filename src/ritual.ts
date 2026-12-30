@@ -14,7 +14,7 @@ import { byId, writtenDate } from './ui/dom.ts';
 import { askToStay, canInstallNow, HOW, installNow, shouldOffer, WHY } from './ui/install.ts';
 import type { Keepsake } from './ui/keepsake.ts';
 import type { Notes } from './ui/notes.ts';
-import { layOver } from './ui/pixels.ts';
+import { cross, layOver } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
 
 const today = () => localDay(new Date());
@@ -52,6 +52,7 @@ export class Ritual implements Mode {
       pageTurned: sound.page,
     });
     this.openButton.onclick = () => this.openBook();
+    this.closeButton.append(cross());
     this.closeButton.onclick = () => this.close();
     addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) this.close(); });
     this.fit();

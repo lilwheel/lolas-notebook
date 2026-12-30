@@ -9,6 +9,8 @@ export type Choice = [label: string, act: () => void, byTouch?: 'byTouch'];
 export class Bar {
   /** Called when the guide text is switched on or off, because the bar's height changes. */
   onSwitch: () => void = () => {};
+  /** Called when the bar is tapped anywhere but on a button. */
+  onTap: () => void = () => {};
   private readonly bar = byId('bar');
   private readonly hint = byId('hint');
   private readonly choices = byId('choices');
@@ -22,6 +24,7 @@ export class Bar {
       this.drawSwitch();
       this.onSwitch();
     };
+    this.bar.onclick = e => { if (!(e.target as HTMLElement).closest('button')) this.onTap(); };
     this.drawSwitch();
   }
 
@@ -49,6 +52,11 @@ export class Bar {
     if (this.hint.textContent !== hint) this.hint.textContent = hint;
     this.hint.hidden = !hint;
     this.hint.classList.toggle('important', isImportant);
+  }
+
+  /** The same as pressing the first button. */
+  goOn() {
+    this.choices.querySelector('button')?.click();
   }
 
   focus() {
