@@ -48,7 +48,7 @@ plan wins. Tick these off here as you go, so the next session knows where to car
 - [x] **2. Plan.** Play the mock-up in a browser. Write a short plan in plain words.
       **STOP: he approves it.**
 - [x] **3. Build**, in the order the plan sets.
-- [ ] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
+- [x] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
       **STOP: ask A2 and A3.**
 - [ ] **5. Lola's words.** **STOP: ask A4.**
 - [x] **6. GitHub.** **STOP: ask A5 to A7**, then walk him through the set-up. Nothing leaves
