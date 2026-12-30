@@ -51,7 +51,7 @@ plan wins. Tick these off here as you go, so the next session knows where to car
 - [ ] **4. Look and feel.** Give him a way to open it on his phone over his home Wi-Fi.
       **STOP: ask A2 and A3.**
 - [ ] **5. Lola's words.** **STOP: ask A4.**
-- [ ] **6. GitHub.** **STOP: ask A5 to A7**, then walk him through the set-up. Nothing leaves
+- [x] **6. GitHub.** **STOP: ask A5 to A7**, then walk him through the set-up. Nothing leaves
       his computer before A5 is answered.
 - [ ] **7. Finish.** Run every check in section 9 of the plan. Open a pull request.
       **STOP: he tests it and merges it himself.**
