@@ -36,7 +36,7 @@ She used to be the Popess, a woman in the Pope’s crown. In 1966 a librarian na
 
 **Lola says:** “She knows. She’s waiting to see if you’ll say it first.”
 
-**Checked:** Maifreda’s life and death, and the 1781 renaming. **Debated:** whether the card shows her · [Mary K. Greer](https://marykgreer.com/2009/11/07/papess-maifreda-visconti-of-the-guglielmites%e2%80%94new-evidence/), [Le Tarot](https://letarot.it/The-Popess-Maifreda_pag_pg272_eng.aspx?lng=ENG), [Tarot History Forum](https://forum.tarothistory.com/viewtopic.php?p=14163), [Memorial University journal](https://journals.library.mun.ca/index.php/bookish/article/download/2829/2300), [Tarot Heritage](https://tarot-heritage.com/from-trionfi-to-majorarcana/la-papessa-la-papesse-the-popess-the-high-priestess-in-tarot/)
+**Checked:** Maifreda’s life and death, and the 1781 renaming. **Debated:** whether the card shows her · [Mary K. Greer](https://marykgreer.com/2009/11/07/papess-maifreda-visconti-of-the-guglielmites%e2%80%94new-evidence/), [Le Tarot](https://letarot.it/en/the-popess-maifreda), [Tarot History Forum](https://forum.tarothistory.com/viewtopic.php?p=14163), [Memorial University journal](https://journals.library.mun.ca/index.php/bookish/article/download/2829/2300), [Tarot Heritage](https://tarot-heritage.com/from-trionfi-to-majorarcana/la-papessa-la-papesse-the-popess-the-high-priestess-in-tarot/)
 
 ## 3. The Empress
 
@@ -66,7 +66,7 @@ This was simply the Pope, and not every card maker wanted him. In eastern France
 
 **Lola says:** “Change the hat, keep the chair. People still kneel.”
 
-**Checked:** the swaps. **Debated:** the reason · [Playing-Card Society on Jupiter](https://i-p-c-s.org/pattern/ps-6.html), [Playing-Card Society on Bacchus](https://i-p-c-s.org/pattern/ps-19.html), [Tarot History Forum](https://www.forum.tarothistory.com/viewtopic.php?p=5037), [Tarot Heritage](https://tarot-heritage.com/from-trionfi-to-majorarcana/il-papa-le-pape-the-pope-the-hierophant-in-tarot/)
+**Checked:** the swaps. **Debated:** the reason · [Playing-Card Society on Jupiter](https://i-p-c-s.org/pattern/ps-6.html), [Playing-Card Society on Bacchus](https://i-p-c-s.org/pattern/ps-19.html), [Tarot History Forum](https://forum.tarothistory.com/viewtopic.php?p=5037), [Tarot Heritage](https://tarot-heritage.com/from-trionfi-to-majorarcana/il-papa-le-pape-the-pope-the-hierophant-in-tarot/)
 
 ## 6. The Lovers
 
