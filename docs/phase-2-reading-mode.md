@@ -50,6 +50,12 @@ A second icon under the speaker turns the text at the bottom off and on. The pho
 - Lines that matter always show: the home screen offer, and anything that went wrong.
 - A keyboard or a screen reader still finds everything.
 
+## Easier taps, in both modes
+- At the start of the daily card, a tap anywhere moves the lines on. It does the same as the first
+  button. The notebook, the Santo Nino and the corner icons still answer for themselves.
+- The notebook's X is a tab on the page's own upper right corner, however wide the screen is.
+- The cut has an Undo. It puts back the last pile picked, until the third one. Then the card is saved.
+
 ## Settings
 Corner icons are gold when on, and grey with a cross when off. A wheel under them opens Settings:
 - **Volume.** Moving it up turns the sound on. All the way down turns it off.

@@ -16,6 +16,7 @@
 | Repeats | 2026-12-30 | Can the daily card be one already kept? | Yes. The read matters more than collecting. If it repeats, that's fate. |
 | Holding | 2026-12-30 | Should holding the cards matter? | Yes. The deck is shuffled again every 2 seconds of holding, with no sign of it on screen. |
 | Santo Niño | 2026-12-30 | Can he topple when tapped, although the rule said never move him? | Yes, and the dust helps him up. Claude raised the question of respect first. |
+| Easier taps | 2026-12-30 | Changes after playing on a laptop and a 1440p screen | A tap anywhere moves the opening on. The X sits on the notebook's corner. The cut has an Undo. |
 | A5 | 2026-12-30 | Is it all right to share the card art in a public repo? | Yes, share it. A note says the art is his and is not free to reuse. |
 | A6 | 2026-12-30 | GitHub account and repo name? | lilwheel, and `lolas-notebook`. |
 | A7 | 2026-12-30 | Which email goes on the changes? | GitHub's private address. |
