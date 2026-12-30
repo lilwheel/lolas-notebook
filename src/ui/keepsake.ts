@@ -88,16 +88,19 @@ export class Keepsake {
     return this.dialog.open;
   }
 
-  async show(card: Card, face: Pix, answer: string, date: string) {
+  async showCard(card: Card, face: Pix, answer: string, date: string) {
     await Promise.all([`italic 500 42px Alegreya`, '300 32px Kalam', '400 36px Kalam'].map(f => document.fonts.load(f)));
-    const canvas = drawKeepsake(card, face, answer, date);
+    await this.show(drawKeepsake(card, face, answer, date), card.id, `${card.name}. ${card.lola}${answer ? ` What I think it said: ${answer}` : ''}`);
+  }
+
+  async show(canvas: HTMLCanvasElement, name: string, alt: string) {
     const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
     if (!blob) throw new Error('No picture was made');
-    this.file = new File([blob], `lolas-notebook-${card.id}.png`, { type: 'image/png' });
+    this.file = new File([blob], `lolas-notebook-${name}.png`, { type: 'image/png' });
     this.url = URL.createObjectURL(blob);
     const img = byId<HTMLImageElement>('picture');
     img.src = this.url;
-    img.alt = `${card.name}. ${card.lola}${answer ? ` What I think it said: ${answer}` : ''}`;
+    img.alt = alt;
     this.note.textContent = '';
     this.dialog.showModal();
   }

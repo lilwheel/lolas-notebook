@@ -1,6 +1,6 @@
 # Phase 2: a notebook in pixels, and reading for someone
 
-**Status: Part 1 is being built. Part 2 is approved and waits for Part 1.**
+**Status: both parts are built. Ceej still has to try them on his iPhone and iPad.**
 Settled with Ceej on 30 December 2026. The rules in phase-x-0-lolas-notebook.md still hold,
 except where this file changes them.
 
@@ -33,7 +33,8 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
 5. "Place on the table" sets it down. Three times, from one deck, so no card repeats. The choice is
    real each time: the shuffle sets the order and the chosen pile's top card is the card.
 6. The three cards lie in a row, a little smaller, because three at full size don't fit across an
-   iPhone. Tapping one shows it large.
+   iPhone. Tapping one shows it large. Small cards carry only their number, because names smudge.
+   A "New reading" button clears them and starts again.
 7. After the third, a pixel save icon appears at the lower right. It makes a clean picture of the
    table and the cards, without buttons, and uses the same share menu as the daily card.
 8. "Back to daily reading" sits at the upper right in this mode, and swirls everything back.
@@ -44,13 +45,14 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
   screen readers. Pixel filters over the web page blur the text. Chosen: real page elements, with
   pixel drawings for everything but long text.
 - **Reading mode:** a separate page would lose the swirl. Adding it to `ritual.ts` would tangle two
-  sets of rules. Chosen: its own file beside `ritual.ts`, sharing the shuffle, cut and turn.
+  sets of rules. Chosen: `reading.ts` beside `ritual.ts`, with the shuffle, cut and turn they share
+  in `ceremony.ts`. Its rules are in `rules/spread.ts`.
 
 ## Done when
-- [ ] Part 1 looks right to Ceej on his iPhone and iPad.
-- [ ] Notebook works by keyboard, with large text, sideways, and with reduced motion.
-- [ ] Every card name, number and button has all its letters (tested).
-- [ ] A reading of three never repeats a card, and each matches its pile (tested over many draws).
-- [ ] A reading leaves the saved daily progress exactly as it was (tested).
-- [ ] Leaving halfway, turning the phone and reloading in a reading all behave.
-- [ ] The saved picture shows three cards and no buttons.
+- [ ] Both parts look and feel right to Ceej on his iPhone and iPad.
+- [x] Notebook works by keyboard, with large text, sideways, and with reduced motion.
+- [x] Every card name, number and button has all its letters (tested).
+- [x] A reading of three never repeats a card, and each matches its pile (tested over many draws).
+- [x] A reading leaves the saved daily progress exactly as it was (checked in the browser).
+- [x] Leaving halfway and turning the phone behave. Reloading goes back to the daily card.
+- [x] The saved picture shows three cards and no buttons.

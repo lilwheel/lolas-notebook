@@ -95,7 +95,7 @@ If GitHub asks him to sign in, he does that himself, in the browser.
 | docs/reversed-cards.md | Research for a later phase. **Don't build it now** |
 | art/cards/ | 22 cards and the card back, 64 x 112 each |
 | art/notebook/ | Stand-ins for the notebook cover, open notebook and app icon |
-| src/ | The app: rules/, content/, picture/ and ui/ are kept apart. ritual.ts joins them |
+| src/ | The app: rules/, content/, picture/ and ui/ are kept apart. ceremony.ts, ritual.ts (daily) and reading.ts join them |
 | scripts/, tests/ | Makes the content file and the icons, and checks everything |
 | fonts/ | Alegreya and Kalam, with their open licences |
 | for-ceej/ | Three pages he can draw on. Never goes to GitHub |

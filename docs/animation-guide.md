@@ -46,6 +46,8 @@ There are two kinds, and both are the colour of the lamp.
 It drifts slowly, rises above the flame, and is dragged round by the wind of the cards.
 
 **Embers** belong to the cards. There are 220, and none show while the table is at rest.
+- **Clearing the table for a reading:** half of them start from the drifting dust, whirl round the
+  things that are leaving for about a second, and end in one small burst.
 - As the player holds, embers rise from around the lamp and stream towards the cards. Each one
   circles its own card, a little late, so the ring leaves a loose trail of light.
 - At the cut, they leave their own cards and hang over all three piles as one loose cloud,

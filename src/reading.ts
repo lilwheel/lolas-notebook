@@ -1,0 +1,211 @@
+// Reading for someone: a cleared table and three cards. Nothing here is ever saved.
+import type { Ceremony, Mode, Pile, Step } from './ceremony.ts';
+import { place } from './ceremony.ts';
+import { CARD_IDS, cardById } from './content/cards.ts';
+import type { Scene } from './picture/scene.ts';
+import { localDay, type Deal } from './rules/draw.ts';
+import { cutTheRest, SPREAD } from './rules/spread.ts';
+import { button, byId } from './ui/dom.ts';
+import type { Keepsake } from './ui/keepsake.ts';
+import type { Notes } from './ui/notes.ts';
+import { disk, layOver } from './ui/pixels.ts';
+import type { Sound } from './ui/sound.ts';
+
+/** What is said before each card. */
+const ASK = [
+  'Let them think of their question. Then they press and hold the cards.',
+  'Now the second card. Press and hold the cards.',
+  'And the last one. Press and hold the cards.',
+];
+
+export class Reading implements Mode {
+  /** True from the moment the table clears until everything is back. */
+  isOn = false;
+  private deal: Deal | null = null;
+  /** The card held up is new, so it still has to be placed. */
+  private isNew = false;
+  private isMeaningShown = false;
+  private readonly modeButton = byId<HTMLButtonElement>('mode');
+  private readonly saveButton = byId('save-table');
+  private readonly laidBox = byId('laid');
+  private readonly spoken = byId('spoken');
+
+  private readonly table: Ceremony;
+  private readonly notes: Notes;
+  private readonly keepsake: Keepsake;
+  private readonly scene: Scene;
+  private readonly sound: Sound;
+  private readonly home: () => void;
+
+  /** `home` takes over again once the table is back as it was. */
+  constructor(table: Ceremony, notes: Notes, keepsake: Keepsake, scene: Scene, sound: Sound, home: () => void) {
+    this.table = table;
+    this.notes = notes;
+    this.keepsake = keepsake;
+    this.scene = scene;
+    this.sound = sound;
+    this.home = home;
+    this.saveButton.append(disk());
+    this.saveButton.onclick = () => this.savePicture();
+  }
+
+  // ---- in and out ----
+
+  async enter() {
+    if (this.table.step !== 'ask' && this.table.step !== 'rest') return;
+    this.table.step = 'busy';
+    this.isOn = true;
+    this.table.play(this);
+    await this.startAfresh();
+  }
+
+  async leave() {
+    const { scene, table } = this, { card } = scene;
+    if (table.step === 'busy' || table.step === 'shuffle') return;
+    table.step = 'busy';
+    table.bar.hide();
+    this.notes.hide();
+    this.sound.page();
+    await table.lowerDeck();
+    if (card) {
+      // a card in the hand goes back where it came from
+      const from = { ...card }, { veil } = scene, isLaid = scene.taken >= 0, to = isLaid ? scene.slot(scene.taken) : { ...scene.table.deck };
+      scene.scatterFrom(card);
+      await scene.tween(500, t => { place(card, from, to, t); scene.veil = veil * (1 - t); if (!isLaid) card.turn = from.turn * (1 - t); });
+      scene.card = null;
+      scene.taken = -1;
+    }
+    await scene.sweep(0);
+    this.isOn = false;
+    this.home();
+  }
+
+  private async startAfresh() {
+    this.table.step = 'busy';
+    this.table.bar.hide();
+    this.sound.page();
+    await this.scene.sweep(1);
+    this.next();
+  }
+
+  private next() {
+    const { laid } = this.scene;
+    if (laid.length < SPREAD) this.table.rest(ASK[laid.length]);
+    else {
+      this.table.step = 'done';
+      this.table.bar.show('Tap a card to see it large again.', [['New reading', () => this.startAfresh()]]);
+    }
+    this.table.bar.focus();
+  }
+
+  // ---- the draw ----
+
+  shuffle() {
+    this.deal = cutTheRest(Math.random, CARD_IDS, this.scene.laid);
+  }
+
+  choose(pile: Pile) {
+    return this.deal!.tops[pile];
+  }
+
+  shown(id: string) {
+    this.isNew = true;
+    this.hold(id);
+  }
+
+  // ---- a card held up ----
+
+  private hold(id: string) {
+    this.isMeaningShown = false;
+    this.spoken.textContent = cardById(id).name;
+    this.table.step = 'up';
+    this.choices();
+    this.table.bar.focus();
+  }
+
+  private choices() {
+    this.table.bar.show('', [
+      [this.isMeaningShown ? 'Hide meaning' : 'Show meaning', () => this.toggleMeaning()],
+      [this.isNew ? 'Place on the table' : 'Put it back', () => this.putDown()],
+    ]);
+  }
+
+  private async toggleMeaning() {
+    const { scene, table, notes } = this, card = scene.card!;
+    if (table.step !== 'up') return;
+    table.step = 'busy';
+    this.isMeaningShown = !this.isMeaningShown;
+    if (this.isMeaningShown) notes.guide(cardById(card.id)); else notes.hide();
+    this.choices();
+    const from = { ...card }, to = this.restingPlace();
+    await scene.tween(450, t => place(card, from, to, t));
+    if (this.isMeaningShown) notes.show();
+    table.step = 'up';
+  }
+
+  private restingPlace() {
+    return this.isMeaningShown ? this.notes.arrange(this.scene.scale, this.scene.table.h, this.table.bar.height) : this.table.large();
+  }
+
+  private async putDown() {
+    const { scene, table } = this, card = scene.card!;
+    if (table.step !== 'up') return;
+    table.step = 'busy';
+    this.notes.hide();
+    table.bar.hide();
+    this.spoken.textContent = '';
+    this.sound.page();
+    if (this.isNew) scene.scatterFrom(card);
+    const at = this.isNew ? scene.laid.length : scene.taken, from = { ...card };
+    await scene.tween(900, t => { place(card, from, scene.slot(at), t); scene.veil = 1 - t; });
+    this.sound.snap();
+    if (this.isNew) scene.laid.push(card.id);
+    scene.taken = -1;
+    scene.card = null;
+    this.next();
+  }
+
+  private async pickUp(at: number) {
+    const { scene, table } = this;
+    if (table.step !== 'rest' && table.step !== 'done') return;
+    table.step = 'busy';
+    table.bar.hide();
+    this.sound.page();
+    const from = scene.slot(at), card = (scene.card = { id: scene.laid[at], ...from, turn: 1, lift: 1 });
+    scene.taken = at;
+    this.isNew = false;
+    await scene.tween(700, t => { place(card, from, table.large(), t); scene.veil = t; });
+    this.hold(card.id);
+  }
+
+  // ---- the corners ----
+
+  stepped(step: Step) {
+    this.modeButton.hidden = false;
+    this.modeButton.textContent = 'Back to daily reading';
+    this.modeButton.disabled = step === 'busy' || step === 'shuffle';
+    this.saveButton.hidden = step !== 'done';
+    this.laidBox.hidden = step !== 'rest' && step !== 'done';
+    if (this.laidBox.hidden) return;
+    this.laidBox.replaceChildren(...this.scene.laid.map((id, i) => {
+      const over = button('', () => this.pickUp(i), 'over');
+      over.ariaLabel = cardById(id).name;
+      layOver(over, this.scene.slot(i), this.scene.scale);
+      return over;
+    }));
+  }
+
+  resized() {
+    this.stepped(this.table.step);
+    if (this.table.step === 'up') Object.assign(this.scene.card!, this.restingPlace());
+  }
+
+  private async savePicture() {
+    const names = this.scene.laid.map(id => cardById(id).name);
+    try {
+      await this.keepsake.show(this.scene.picture(), `reading-${localDay(new Date())}`, `Three cards on the table: ${names.join(', ')}.`);
+    } catch {
+      this.table.bar.say('The picture couldn’t be made this time.');
+    }
+  }
+}

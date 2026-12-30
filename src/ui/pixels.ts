@@ -2,7 +2,7 @@
 import { toCanvas } from '../picture/art.ts';
 import { letterWord } from '../picture/letters.ts';
 import { C, Pix, type Rgb } from '../picture/pix.ts';
-import { byId, el } from './dom.ts';
+import { el } from './dom.ts';
 
 let px = 2;
 
@@ -47,6 +47,16 @@ export function speaker(on: boolean): HTMLCanvasElement {
   return drawing(pix);
 }
 
+const DISK = ['###########.', '#..#####..##', '#..###.#..##', '#..###.#..##', '#..#####..##', '#..........#', '#.########.#',
+  '#.#......#.#', '#.#.####.#.#', '#.#......#.#', '#.#.####.#.#', '############'];
+
+/** The old floppy disk, for saving. */
+export function disk(): HTMLCanvasElement {
+  const pix = new Pix(12, 12);
+  DISK.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(C.gold, x, y); }));
+  return drawing(pix);
+}
+
 /** Keep an element's box on the grid, and return its size in grid pixels. */
 export function snapToGrid(box: HTMLElement): { w: number; h: number } {
   box.style.width = box.style.height = '';
@@ -57,6 +67,6 @@ export function snapToGrid(box: HTMLElement): { w: number; h: number } {
 }
 
 /** Lay a clear button over something painted on the table, so a keyboard or screen reader can reach it. */
-export function layOver(id: string, at: { x: number; y: number; w: number; h: number }, scale: number) {
-  Object.assign(byId(id).style, { left: `${at.x * scale}px`, top: `${at.y * scale}px`, width: `${at.w * scale}px`, height: `${at.h * scale}px` });
+export function layOver(button: HTMLElement, at: { x: number; y: number; w: number; h: number }, scale: number) {
+  Object.assign(button.style, { left: `${at.x * scale}px`, top: `${at.y * scale}px`, width: `${at.w * scale}px`, height: `${at.h * scale}px` });
 }

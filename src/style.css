@@ -47,7 +47,10 @@ a { color: inherit; }
 }
 .corners button { pointer-events: auto; }
 #sound { display: grid; place-items: center; }
-.over { position: fixed; padding: 0; }
+.over { position: fixed; padding: 0; min-width: 0; min-height: 0; }
+#mode { margin-left: auto; }
+#mode:disabled { opacity: .35; cursor: default; }
+.save { position: fixed; right: calc(8px + var(--right)); bottom: calc(10px + var(--bottom)); z-index: 3; display: grid; place-items: center; }
 .close {
   position: fixed; top: calc(4px + var(--top)); right: calc(6px + var(--right)); width: 48px; height: 48px; padding: 0;
   font: 500 34px/1 var(--title); z-index: 6;

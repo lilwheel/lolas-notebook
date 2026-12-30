@@ -31,6 +31,16 @@ export class Notes {
     [...this.box.children].forEach((e, i) => (e as HTMLElement).style.setProperty('--i', String(i)));
   }
 
+  /** Only what helps someone read the card for another person. */
+  guide(card: Card) {
+    this.input = null;
+    this.box.replaceChildren(
+      el('h2', { textContent: card.name }),
+      el('p', { textContent: card.meaning }),
+      el('p', { textContent: card.lola, className: 'lola' }),
+    );
+  }
+
   get answer() {
     return this.input?.value.trim() ?? '';
   }
