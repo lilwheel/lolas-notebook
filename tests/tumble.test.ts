@@ -5,6 +5,8 @@ import { LANDS, leanAt, OVER, spotOn, UPRIGHT } from '../src/picture/tumble.ts';
 test('he starts and ends standing exactly where he was', () => {
   for (const t of [-1, 0, UPRIGHT, OVER, 99]) assert.equal(Math.abs(leanAt(t)), 0);
   assert.equal(leanAt(LANDS), -90);
+  // he goes at once: no teetering first
+  for (let t = 0.02; t < LANDS; t += 0.02) assert.ok(leanAt(t) < leanAt(t - 0.02), `${t}`);
   const feet = spotOn(0, 5, 20);
   assert.deepEqual([feet.x, feet.y], [5, -20]);
 });
