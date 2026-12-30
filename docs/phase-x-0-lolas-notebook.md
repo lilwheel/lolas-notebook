@@ -53,12 +53,11 @@ Rules:
 - On later draws there is no Keep button. A quiet line names today's card instead.
 - If they close the day's first card with the X, it isn't lost. The notebook offers "Keep
   this card" until midnight.
-- For the day's first draw, new cards come first. Until all 22 are kept, never repeat a kept
-  one, so the notebook can be finished in 22 days. Later draws can be any card.
+- Any card can come up on any draw, even one already kept. The reading matters more than the
+  collecting. A card that comes again can't be kept twice: the notebook keeps the first time.
+- While the cards are held, the whole deck is shuffled again every 2 seconds. Nothing on screen says so.
 - **The choice is real.** The shuffle sets the order, and the top card of the last pile picked is
   the card. Never pick the card first and fake the cut.
-- To keep new cards coming first, only cards not yet found can end up on top of a pile.
-  When fewer than three are left, two piles may share a top card. This is for the first draw only.
 - Save the card the moment a pile is chosen, before it turns, so reloading can't reroll
   it.
 - Missing a day costs nothing. No streaks and no guilt.
@@ -222,7 +221,7 @@ The first publish happens after he merges. Don't publish before that.
 
 - [ ] A first-time player draws a card in about a minute, with no instructions.
 - [ ] Only the day's first card can be kept, and that resets after local midnight.
-- [ ] All 22 cards can be kept in 22 days with no repeats, tested with a simulated clock.
+- [x] Repeats are allowed, a repeated card changes nothing in the notebook, and it can still be filled (tested).
 - [ ] Drawing again, closing with the X, and keeping later from the notebook all work.
 - [ ] Progress survives closing the app and restarting the phone.
 - [ ] It works offline after the first visit.

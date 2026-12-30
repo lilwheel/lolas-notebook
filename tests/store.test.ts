@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARD_IDS } from '../src/content/cards.ts';
-import { choosePile, emptyProgress, shuffleAndCut } from '../src/rules/draw.ts';
+import { drawCard, emptyProgress } from '../src/rules/draw.ts';
 import { parseProgress, Store } from '../src/rules/store.ts';
 
 const box = () => {
@@ -11,7 +11,7 @@ const box = () => {
 
 test('reloading after choosing a pile shows the same card', () => {
   const b = box(), a = new Store(b, CARD_IDS);
-  const p = a.update(q => choosePile(q, shuffleAndCut(Math.random, CARD_IDS, q, '2026-12-30'), 1, '2026-12-30'));
+  const p = a.update(q => drawCard(q, CARD_IDS[7], '2026-12-30'));
   assert.deepEqual(new Store(b, CARD_IDS).get(), p);
 });
 

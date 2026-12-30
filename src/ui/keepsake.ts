@@ -84,10 +84,6 @@ export class Keepsake {
     this.dialog.onclose = () => URL.revokeObjectURL(this.url);
   }
 
-  get isOpen() {
-    return this.dialog.open;
-  }
-
   async showCard(card: Card, face: Pix, answer: string, date: string) {
     await Promise.all([`italic 500 42px Alegreya`, '300 32px Kalam', '400 36px Kalam'].map(f => document.fonts.load(f)));
     await this.show(drawKeepsake(card, face, answer, date), card.id, `${card.name}. ${card.lola}${answer ? ` What I think it said: ${answer}` : ''}`);

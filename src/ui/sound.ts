@@ -1,36 +1,60 @@
 // Off until someone turns it on. Everything is made here, so there are no sound files.
 import { byId } from './dom.ts';
+import { recall, remember } from './memory.ts';
 import { speaker } from './pixels.ts';
 
 export class Sound {
   private context: AudioContext | null = null;
   private out: GainNode | null = null;
   private on = false;
+  private readonly control = byId('sound');
+  /** 1 to 100. How loud it is whenever it's on. */
+  volume = Number(recall('volume')) || 80;
 
   constructor() {
-    const control = byId('sound');
-    control.append(speaker(false));
-    control.onclick = () => {
-      try {
-        this.toggle();
-      } catch {
-        control.ariaLabel = 'No sound here';
-        return;
-      }
-      control.replaceChildren(speaker(this.on));
-      control.ariaPressed = String(this.on);
-    };
+    this.control.append(speaker(false));
+    this.control.onclick = () => this.turn(!this.on);
     document.addEventListener('visibilitychange', () => {
       if (!this.context || !this.on) return;
       void (document.hidden ? this.context.suspend() : this.context.resume());
     });
   }
 
+  get isOn() {
+    return this.on;
+  }
+
+  /** Moving the volume up turns the sound on, and all the way down turns it off. */
+  setVolume(to: number) {
+    if (to > 0) {
+      this.volume = to;
+      remember('volume', String(to));
+    }
+    this.turn(to > 0);
+  }
+
   riffle = () => this.rustle(0.05, 2600 + Math.random() * 900, 0.16);
   snap = () => this.rustle(0.09, 2300, 0.6);
   page = () => this.rustle(0.4, 850, 0.38, 0.6);
 
-  private toggle() {
+  private turn(on: boolean) {
+    try {
+      this.start();
+    } catch {
+      this.control.ariaLabel = 'No sound here';
+      return;
+    }
+    this.on = on;
+    const now = this.context!.currentTime, { gain } = this.out!;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(on ? this.volume / 100 : 0, now + 0.3);
+    this.control.replaceChildren(speaker(on));
+    this.control.ariaPressed = String(on);
+  }
+
+  /** A browser only allows sound after a touch, so nothing is made until then. */
+  private start() {
     if (!this.context) {
       this.context = new AudioContext();
       this.out = this.context.createGain();
@@ -38,12 +62,7 @@ export class Sound {
       this.out.connect(this.context.destination);
       this.hum(this.context, this.out);
     }
-    this.on = !this.on;
     void this.context.resume();
-    const now = this.context.currentTime, gain = this.out!.gain;
-    gain.cancelScheduledValues(now);
-    gain.setValueAtTime(gain.value, now);
-    gain.linearRampToValueAtTime(this.on ? 0.8 : 0, now + 0.6);
   }
 
   /** A faint, uneasy hum: three tones, each bent by another, swelling at their own slow pace. */

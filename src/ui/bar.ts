@@ -1,10 +1,9 @@
 import { byId, button } from './dom.ts';
+import { recall, remember } from './memory.ts';
 import { writing } from './pixels.ts';
 
 /** What can be done now. "byTouch" means the table itself can be touched to do the same. */
 export type Choice = [label: string, act: () => void, byTouch?: 'byTouch'];
-
-const KEY = 'lolas-notebook-guide';
 
 /** The quiet line at the bottom: one sentence, and what can be done now. */
 export class Bar {
@@ -14,13 +13,12 @@ export class Bar {
   private readonly hint = byId('hint');
   private readonly choices = byId('choices');
   private readonly control = byId('guide');
-  private isOn = true;
+  private isOn = recall('guide') !== 'off';
 
   constructor() {
-    try { this.isOn = localStorage.getItem(KEY) !== 'off'; } catch { /* it starts on */ }
     this.control.onclick = () => {
       this.isOn = !this.isOn;
-      try { localStorage.setItem(KEY, this.isOn ? 'on' : 'off'); } catch { /* it lasts until the app is closed */ }
+      remember('guide', this.isOn ? 'on' : 'off');
       this.drawSwitch();
       this.onSwitch();
     };

@@ -13,6 +13,8 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const sway = (t: number) => Math.sin(t * 1.7) + Math.sin(t * 3.3 + 1.5) * 0.5 + Math.sin(t * 7.1 + 0.3) * 0.25;
 
 const BUSY_FRAME = 1000 / 24, QUIET_FRAME = 1000 / 12;
+/** How long a change takes when nothing moves, in milliseconds. */
+const FADE = 240;
 
 /** The one card being shown to the player. */
 export interface Shown extends Box {
@@ -47,7 +49,11 @@ export class Scene {
   glint = -1;
   /** Called about twice a second or faster while the cards turn, for the sound. */
   onRiffle: () => void = () => {};
-  calm: boolean;
+  /** No movement: everything changes with a quick fade. */
+  calm = false;
+  /** The picture being faded away from, and how much of it is left. */
+  private before = new Uint8ClampedArray(0);
+  private fade = 0;
 
   private readonly canvas: HTMLCanvasElement;
   private readonly out: CanvasRenderingContext2D;
@@ -71,13 +77,17 @@ export class Scene {
   private savings = 0;
   private slowFor = 0;
 
-  constructor(canvas: HTMLCanvasElement, art: Art, calm: boolean) {
+  constructor(canvas: HTMLCanvasElement, art: Art) {
     this.canvas = canvas;
     this.out = canvas.getContext('2d', { alpha: false })!;
     this.art = art;
-    this.calm = calm;
     this.resize();
     requestAnimationFrame(this.loop);
+  }
+
+  setCalm(calm: boolean) {
+    this.calm = calm;
+    this.dip = this.flicker = 1;
   }
 
   /** CSS pixels to each pixel of the picture. */
@@ -101,6 +111,7 @@ export class Scene {
     this.owner = new Uint8Array(w * h);
     this.own = new Float32Array(w * h);
     this.lifted = new Float32Array(w * h);
+    this.fade = 0;
     if (this.air) this.air = Object.assign(new Air(this.table), pickState(this.air));
     this.air?.settleNow();
     this.paint();
@@ -109,6 +120,11 @@ export class Scene {
   /** Change something smoothly. The picture's own clock drives it, so it waits while the app is hidden. */
   tween(ms: number, change: (t: number) => void): Promise<void> {
     if (this.calm) {
+      // steps that follow at once share one fade, from what is showing now
+      if (this.fade < 1) {
+        this.before = this.image.data.slice();
+        this.fade = 1;
+      }
       change(1);
       this.air?.settleNow();
       this.paint();
@@ -161,6 +177,7 @@ export class Scene {
   /** The table as it looks now, without the buttons, for keeping. */
   picture(): HTMLCanvasElement {
     this.flicker = this.dip = 1;
+    this.fade = 0;
     this.paint();
     const { cx, top, w: all } = this.table, w = Math.min(all, 196), x = Math.round(cx - w / 2), y = Math.max(0, top - 60);
     const h = Math.min(this.table.h, this.slot(0).y + LAID.h + 16) - y, times = Math.ceil(1080 / w);
@@ -200,7 +217,7 @@ export class Scene {
   private loop = (now: number) => {
     requestAnimationFrame(this.loop);
     if (document.hidden) { this.last = now; return; }
-    const busy = this.tweens.size > 0 || this.air !== null, gap = now - this.last;
+    const busy = this.tweens.size > 0 || this.air !== null || this.fade > 0, gap = now - this.last;
     if (gap < (busy ? BUSY_FRAME : QUIET_FRAME) - 4) return;
     this.last = now;
     const dt = Math.min(0.1, gap / 1000);
@@ -219,7 +236,11 @@ export class Scene {
     this.time += dt;
     for (const run of [...this.tweens]) run(dt);
     const { air, card } = this;
-    if (this.calm) return;
+    this.fade = Math.max(0, this.fade - dt * 1000 / FADE);
+    if (this.calm) {
+      air?.settleNow();
+      return;
+    }
     if (air && this.isHeld) {
       this.holding += dt;
       air.lift = Math.min(1, air.lift + dt * 1.05);
@@ -244,7 +265,13 @@ export class Scene {
     this.paintDust();
     this.paintEmbers();
     this.paintFlame();
+    if (this.fade > 0) this.mixBefore();
     this.out.putImageData(this.image, 0, 0);
+  }
+
+  private mixBefore() {
+    const now = this.image.data, { before, fade } = this;
+    for (let p = 0; p < now.length; p++) now[p] = mix(now[p], before[p], fade);
   }
 
   private paintTable() {
