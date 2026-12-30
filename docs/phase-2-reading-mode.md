@@ -50,6 +50,15 @@ A second icon under the speaker turns the text at the bottom off and on. The pho
 - Lines that matter always show: the home screen offer, and anything that went wrong.
 - A keyboard or a screen reader still finds everything.
 
+## Settings
+Corner icons are gold when on, and grey with a cross when off. A wheel under them opens Settings:
+- **Volume.** Moving it up turns the sound on. All the way down turns it off.
+- **Animation.** Off means nothing floats or moves: every change is one quick fade. Until it is
+  touched, the phone's own "reduce motion" setting decides.
+- **How the shuffle works.** A small note. If the rules of the draw change, change the note too.
+
+The phone remembers the volume and the animation. The sound itself always starts off.
+
 ## Approaches considered
 - **Notebook:** drawing whole pages on the canvas would lose text size settings, scrolling and
   screen readers. Pixel filters over the web page blur the text. Chosen: real page elements, with

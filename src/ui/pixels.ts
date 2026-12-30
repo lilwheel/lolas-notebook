@@ -40,29 +40,41 @@ const CROSS = ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '.
 const LINES = ['......', '######', '......', '######', '......', '######', '......', '######', '......'];
 const LINE_ENDS = ['.....', '####.', '.....', '#####', '.....', '####.', '.....', '#....', '.....'];
 
-/** A small gold sign with something beside it. */
-function sign(rows: string[], beside: string[]): HTMLCanvasElement {
-  const pix = new Pix(13, 9);
-  const put = (from: string[], x0: number) =>
-    from.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(C.gold, x0 + x, y); }));
-  put(rows, 0);
-  put(beside, 7);
-  return drawing(pix);
+/** Rows of # drawn in one colour. */
+function drawn(rows: string[], ink: Rgb = C.gold): Pix {
+  const pix = new Pix(rows[0].length, rows.length);
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(ink, x, y); }));
+  return pix;
 }
 
-/** The speaker: with waves when the sound is on, and a cross when it's off. */
-export const speaker = (on: boolean) => sign(SPEAKER, on ? WAVES : CROSS);
+/** A corner sign: gold when on, and grey with a cross beside it when off. */
+const sign = (rows: string[], beside: string[], on: boolean) =>
+  drawing(drawn(rows.map((row, y) => `${row}.${(on ? beside : CROSS)[y]}`), on ? C.gold : C.ash));
 
-/** Lines of writing: whole when the guide text is on, and crossed out when it's off. */
-export const writing = (on: boolean) => sign(LINES, on ? LINE_ENDS : CROSS);
+/** The speaker: with waves when the sound is on. */
+export const speaker = (on: boolean) => sign(SPEAKER, WAVES, on);
+
+/** Lines of writing, for the guide text. */
+export const writing = (on: boolean) => sign(LINES, LINE_ENDS, on);
 
 const DISK = ['###########.', '#..#####..##', '#..###.#..##', '#..###.#..##', '#..#####..##', '#..........#', '#.########.#',
   '#.#......#.#', '#.#.####.#.#', '#.#......#.#', '#.#.####.#.#', '############'];
 
 /** The old floppy disk, for saving. */
-export function disk(): HTMLCanvasElement {
-  const pix = new Pix(12, 12);
-  DISK.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') pix.dot(C.gold, x, y); }));
+export const disk = () => drawing(drawn(DISK));
+
+const GEAR = ['....###....', '.##.###.##.', '.#########.', '..###.###..', '####...####', '###.....###', '####...####', '..###.###..', '.#########.',
+  '.##.###.##.', '....###....'];
+
+/** The wheel, for settings. */
+export const gear = () => drawing(drawn(GEAR));
+
+const SWITCH = ['################', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '################'];
+
+/** A switch: the knob sits right and gold when on, left and grey when off. */
+export function toggle(on: boolean): HTMLCanvasElement {
+  const ink = on ? C.gold : C.ash, pix = drawn(SWITCH, ink);
+  pix.rect(ink, on ? 9 : 2, 2, 5, 3);
   return drawing(pix);
 }
 

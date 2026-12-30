@@ -10,7 +10,7 @@ test('everything written in pixels has all its letters', () => {
   const book = readFileSync('src/ui/book.ts', 'utf8');
   const labels = [...book.matchAll(/(?:lettering|pixelButton)\('([^']+)'/g)].map(m => m[1]);
   assert.ok(labels.length >= 5);
-  for (const text of [...CARDS.map(c => c.name), ...CARDS.map(numeral), ...months, ...labels, 'Where this comes from', '0123456789', 'All 22 cards. The notebook is full.', '3 of 22 cards'])
+  for (const text of [...CARDS.map(c => c.name), ...CARDS.map(numeral), ...months, ...labels, 'Where this comes from', 'Settings', 'How the shuffle works', '0123456789', 'All 22 cards. The notebook is full.', '3 of 22 cards'])
     assert.ok(canLetter(text), text);
 });
 

@@ -25,6 +25,7 @@ export class Ritual implements Mode {
   private readonly openButton = byId('open');
   private readonly closeButton = byId('close');
   private readonly guideButton = byId('guide');
+  private readonly settingsButton = byId('open-settings');
   private readonly modeButton = byId<HTMLButtonElement>('mode');
   /** What the bar goes back to after the notebook or a reading. */
   private comeBack: () => void = () => this.ask();
@@ -53,7 +54,7 @@ export class Ritual implements Mode {
     });
     this.openButton.onclick = () => this.openBook();
     this.closeButton.onclick = () => this.close();
-    addEventListener('keydown', e => { if (e.key === 'Escape' && !this.keepsake.isOpen) this.close(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) this.close(); });
     this.fit();
   }
 
@@ -230,8 +231,8 @@ export class Ritual implements Mode {
     this.openButton.hidden = !free;
     this.closeButton.hidden = step !== 'read' && step !== 'book';
     this.modeButton.hidden = !free;
-    // the open notebook lies over it
-    this.guideButton.hidden = step === 'book';
+    // the open notebook lies over these
+    this.guideButton.hidden = this.settingsButton.hidden = step === 'book';
     this.modeButton.textContent = 'Reading mode';
     this.modeButton.disabled = false;
   }

@@ -9,15 +9,15 @@ import { byId } from './ui/dom.ts';
 import { workOffline } from './ui/install.ts';
 import { Keepsake } from './ui/keepsake.ts';
 import { Notes } from './ui/notes.ts';
+import { Settings } from './ui/settings.ts';
 import { Sound } from './ui/sound.ts';
 
 workOffline();
-const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const art = await loadArt(CARDS.map(c => ({ id: c.id, numeral: numeral(c), name: c.name })));
-const scene = new Scene(byId<HTMLCanvasElement>('table'), art, lessMotion.matches);
-lessMotion.addEventListener('change', () => { scene.calm = lessMotion.matches; });
+const scene = new Scene(byId<HTMLCanvasElement>('table'), art);
 const sound = new Sound(), table = new Ceremony(scene, sound), notes = new Notes(), keepsake = new Keepsake();
 const daily = new Ritual(table, notes, keepsake, scene, art, new Store(deviceStorage(), CARD_IDS), sound);
 const reading = new Reading(table, notes, keepsake, scene, sound, () => daily.back());
 byId('mode').onclick = () => (reading.isOn ? reading.leave() : reading.enter());
+new Settings(scene, sound);
 daily.begin();

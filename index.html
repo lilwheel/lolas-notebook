@@ -24,6 +24,7 @@
   <div>
     <button id="sound" type="button" aria-pressed="false" aria-label="Sound"></button>
     <button id="guide" type="button" aria-label="Guide text"></button>
+    <button id="open-settings" type="button" aria-label="Settings"></button>
   </div>
   <button id="mode" type="button" hidden>Reading mode</button>
 </header>
@@ -42,6 +43,22 @@
   <img id="picture" alt="">
   <p id="picture-note" role="status"></p>
   <div class="choices"><button id="save" type="button">Save it</button><button id="back" type="button">Back</button></div>
+</dialog>
+<dialog id="settings" class="panel" aria-labelledby="settings-title">
+  <h2 id="settings-title"></h2>
+  <label for="volume">Volume</label>
+  <input id="volume" type="range" min="0" max="100" step="5">
+  <div class="row"><span id="animation-label">Animation</span><button id="animation" type="button" role="switch" aria-labelledby="animation-label"></button></div>
+  <p class="small">With animation off, everything changes with a quick fade.</p>
+  <div class="choices"><button id="about-shuffle" type="button">How the shuffle works</button><button class="done" type="button">Done</button></div>
+</dialog>
+<dialog id="shuffle-note" class="panel" aria-labelledby="shuffle-title">
+  <h2 id="shuffle-title"></h2>
+  <p>The shuffle is real. All 22 cards are put in a new random order, and every order is as likely as any other. How long you hold the cards doesn’t change that.</p>
+  <p><b>In a reading,</b> the deck is shuffled once and cut once. You choose how the piles go back together. The three cards come straight off the top, so no card can come up twice. Nothing is picked or swapped along the way.</p>
+  <p><b>The daily card</b> has one difference. Until all 22 are in the notebook, the first card of each day is always one you haven’t kept yet. After that first card, any card can come.</p>
+  <p>Cards always come up the right way round.</p>
+  <div class="choices"><button class="done" type="button">Close</button></div>
 </dialog>
 <noscript>Lola's Notebook needs JavaScript to shuffle the cards.</noscript>
 <script type="module" src="./src/main.ts"></script>

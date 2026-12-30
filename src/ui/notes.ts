@@ -68,7 +68,7 @@ export class Notes {
     const gap = wide ? 36 : 14, room = innerWidth - cw * scale - gap - 28, column = Math.min(room, wide ? 27 * rem : 400);
     const stacked = room < 10 * rem, css = this.box.style;
     const left = stacked ? 16 : Math.round((innerWidth - cw * scale - gap - column) / 2);
-    const y = wide ? Math.max(44, Math.round((h - ch) / 2 - barHeight / scale / 3)) : Math.round(Math.max(56 / scale, h * 0.13));
+    const y = wide ? Math.max(44, Math.round((h - ch) / 2 - barHeight / scale / 3)) : Math.round(Math.max(142 / scale, h * 0.13));
     const top = stacked ? (y + ch) * scale + 14 : wide ? Math.max(52, y * scale - 16) : y * scale;
     css.left = `${stacked ? 16 : left + cw * scale + gap}px`;
     css.width = `${stacked ? innerWidth - 32 : column}px`;
