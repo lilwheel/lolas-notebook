@@ -1,0 +1,6 @@
+# Decisions
+
+| | Date | Question | Ceej's answer |
+|---|---|---|---|
+| A1 | 2026-12-30 | Which phones can you test on? | iPhone and iPad. Android is built for, but listed as untested on a real phone. |
+| Particles | 2026-12-30 | Changes after playing the mock-up | Keep the shuffle. At the cut, one cloud behind all three piles, spread slightly past them, with a third fewer particles. Burst from the centre when the card is drawn. A third of those come back, so every step leaves fewer. They wander wide around the card and may cross the art. They scatter when the card goes back, and never travel with it. |

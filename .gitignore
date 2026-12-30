@@ -1,0 +1,5 @@
+node_modules/
+dist/
+for-ceej/
+.DS_Store
+Thumbs.db
