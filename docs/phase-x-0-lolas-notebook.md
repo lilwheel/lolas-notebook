@@ -117,7 +117,7 @@ code is a throwaway, so don't build on it.
 ### The mood
 - Spooky, dim and still. Never a jump scare.
 - The Santo Niño is treated with respect. He is a calm presence, never a threat. Don't
-  make him move, change his face or use him to frighten.
+  change his face or use him to frighten. He moves only when tapped (see phase-2-reading-mode.md).
 - Slow on purpose: the question, shuffle, gather, cut, choose, a short pause, the flip, the
   dark, the art, then the words.
 

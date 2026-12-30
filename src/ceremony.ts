@@ -50,6 +50,7 @@ export class Ceremony {
     this.scene = scene;
     this.sound = sound;
     scene.onRiffle = sound.riffle;
+    scene.onKnock = sound.snap;
     setPixelSize(scene.scale);
     addEventListener('resize', () => this.resized());
     this.bar.onSwitch = () => this.mode.resized();
@@ -99,6 +100,8 @@ export class Ceremony {
   }
 
   private touched(x: number, y: number, hold: () => void) {
+    // only while the table is quiet
+    if (['ask', 'rest', 'draw', 'done'].includes(this.step) && this.scene.tapNino(x, y)) return;
     // without the guide text nobody is asked for a question first, so the cards are ready at once
     if (this.step === 'ask' && !this.bar.isGuiding) this.rest('Press and hold the cards.');
     if (this.step === 'turn') void this.turn();

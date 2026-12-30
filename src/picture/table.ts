@@ -5,7 +5,7 @@ export interface Table {
   w: number; h: number; cx: number;
   /** Where the far edge of the table meets the dark. */
   top: number;
-  /** Below this line the table may ripple. The lamp and the Santo Nino stand above it and never move. */
+  /** Below this line the table may ripple. The lamp and the Santo Nino stand above it. */
   rippleFrom: number;
   /** The middle of the flame's glass. */
   lamp: { x: number; y: number };
@@ -17,6 +17,10 @@ export interface Table {
   book: { x: number; y: number; w: number; h: number };
   /** The loose sampaguita, on its own so it can be cleared away. */
   strand: { pix: Pix; x: number; y: number };
+  /** The Santo Nino, apart from his stand. x and y are the middle of the stand. */
+  nino: { pix: Pix; x: number; y: number };
+  /** The shadow he casts, and his own shaded side, while he's standing. */
+  ninoShade: Float32Array;
   /** Colours without any light on them. */
   colours: Pix;
   /** How much of the lamp reaches each pixel, before shadows. */
@@ -38,7 +42,9 @@ export function buildTable(w: number, h: number): Table {
   wood(g, t, rnd);
   oilLamp(g, lamp.x, t + 22);
   const nx = cx + 58, ny = t + 16;
-  santoNino(g, nx, ny);
+  stand(g, nx, ny);
+  const nino = { pix: new Pix(32, 53), x: nx, y: ny };
+  santoNino(nino.pix, NINO.x, NINO.y);
   garland(g, nx, ny);
   looseStrand(strand.pix, 40, 14);
 
@@ -47,12 +53,13 @@ export function buildTable(w: number, h: number): Table {
     eachInShape(points, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) on[y * w + x] = Math.min(on[y * w + x], v); });
   // every shadow falls away from the lamp
   // the lamp stands level with him, so his falls straight across the table
-  dark(0.47, [[nx - 8, ny + 5], [nx + 13, ny - 4], [nx + 84, ny - 3], [nx + 84, ny + 11], [nx + 13, ny + 6]]);
+  const ninoShade = new Float32Array(w * h).fill(1);
+  dark(0.47, [[nx - 8, ny + 5], [nx + 13, ny - 4], [nx + 84, ny - 3], [nx + 84, ny + 11], [nx + 13, ny + 6]], ninoShade);
   dark(0.55, [[lamp.x - 16, t + 27], [lamp.x + 17, t + 27], [lamp.x + 12, t + 31], [lamp.x - 11, t + 31]]);
   // everything past the table falls into darkness
   for (let i = 0; i < t * w; i++) if (g.data[i * 4] === C.ink[0]) clearShade[i] = 0.2;
   // the side of the Santo Nino turned away from the flame
-  dark(0.72, [[nx + 2, ny - 57], [nx + 18, ny - 50], [nx + 18, ny - 3], [nx + 2, ny - 3]]);
+  dark(0.72, [[nx + 2, ny - 57], [nx + 18, ny - 50], [nx + 18, ny - 3], [nx + 2, ny - 3]], ninoShade);
 
   const shade = clearShade.slice();
   dark(0.4, [[book.x + book.w, book.y + 6], [book.x + book.w + 9, book.y + 13], [book.x + book.w + 9, book.y + book.h + 8],
@@ -63,7 +70,7 @@ export function buildTable(w: number, h: number): Table {
     const dx = (x - lamp.x) / 118, dy = (y - lamp.y) / (y > t ? 132 : 92);
     reach[y * w + x] = 1 / (1 + 1.6 * (dx * dx + dy * dy));
   }
-  return { w, h, cx, top, rippleFrom: t + 28, lamp, deck: { ...home, w: 44, h: 58 }, home, aside, book, strand, colours: g, reach, shade, clearShade };
+  return { w, h, cx, top, rippleFrom: t + 28, lamp, deck: { ...home, w: 44, h: 58 }, home, aside, book, strand, nino, ninoShade, colours: g, reach, shade, clearShade };
 }
 
 function wood(g: Pix, t: number, rnd: () => number) {
@@ -101,13 +108,19 @@ function oilLamp(g: Pix, x: number, base: number) {
   g.dot(C.cream, x + 9, base - 20);
 }
 
-/** A calm, small figure on a stand. He is part of the table and never moves. */
-function santoNino(g: Pix, x: number, y: number) {
+/** Where the middle of the stand would be in his own picture. */
+export const NINO = { x: 14, y: 58 };
+
+function stand(g: Pix, x: number, y: number) {
   g.rect(C.bark, x - 13, y - 3, 27, 8);
   g.rect(C.clay, x - 12, y - 2, 25, 5);
   g.rect(C.tan, x - 13, y - 3, 27);
   g.rect(C.bark, x - 10, y - 6, 21, 3);
   g.rect(C.tan, x - 10, y - 6, 21);
+}
+
+/** A calm, small figure. */
+function santoNino(g: Pix, x: number, y: number) {
   // cape and robe
   g.shape(C.red, [[x - 5, y - 37], [x + 6, y - 37], [x + 14, y - 6], [x - 13, y - 6]]);
   g.shape(C.bone, [[x - 2, y - 36], [x + 3, y - 36], [x + 6, y - 6], [x - 5, y - 6]]);
