@@ -16,7 +16,7 @@ Readings never touch the daily card or the notebook, and are not stored after le
 - "Sound off" becomes a pixel speaker, in the same gold.
 - The "Open notebook" button goes. Tapping the notebook opens it. A keyboard or a screen reader
   finds an invisible button lying on the notebook.
-- Pixels for the notebook's paper, edges, frames, titles, numbers and buttons. Pages turn in steps.
+- Pixels for the notebook's paper, edges, frames, titles, numbers and buttons. Pages fade in.
 - **Long text stays in Kalam and Alegreya.** Ceej chose this, because long text must be easy to read.
 
 How it is made: `picture/light.ts` holds the lamp's steps, shared by the table and the paper.

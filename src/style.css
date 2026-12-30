@@ -92,15 +92,14 @@ details li a { display: inline-block; padding: 6px 0; }
 .book {
   position: fixed; inset: calc(52px + var(--top)) 0 calc(8px + var(--bottom)); margin: auto; z-index: 4;
   width: min(700px, 100% - 20px); max-height: 860px; color: var(--pen); font-weight: 400;
-  overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; transform-origin: 0 50%; scrollbar-width: none;
+  overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: none;
   padding: calc(var(--px) * 11) calc(var(--px) * 9) calc(var(--px) * 12) calc(var(--px) * 23);
-  animation: turn-page .42s steps(6); -webkit-user-select: text; user-select: text;
+  animation: fade-in .4s ease-out; -webkit-user-select: text; user-select: text;
   background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
 }
 .book::-webkit-scrollbar { display: none; }
-/* pages turn in a few clear steps, like the drawings they're made of */
-@keyframes turn-page { from { transform: scaleX(.05); } }
-.leaf { animation: turn-page .3s steps(5); transform-origin: 0 50%; }
+@keyframes fade-in { from { opacity: 0; } }
+.leaf { animation: fade-in .4s ease-out; }
 /* with very large text, a long word shrinks to fit the page */
 .letters canvas { vertical-align: baseline; margin-right: var(--px); max-width: 100%; height: auto !important; }
 .book h2 { text-wrap: balance; margin: 0 0 calc(var(--px) * 5); line-height: calc(var(--px) * 19); }
