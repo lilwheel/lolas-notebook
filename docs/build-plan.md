@@ -7,8 +7,8 @@ found when I played the mock-up at iPhone and iPad sizes.
 
 ## The order
 
-1. **The rules, with no pictures.** The shuffle, the cut, one kept card a day, new cards first,
-   midnight. Tested over thousands of pretend draws and a pretend 22 days.
+1. **The rules, with no pictures.** The shuffle, the cut, one kept card a day,
+   midnight. Tested over thousands of pretend draws.
 2. **The words.** All 22 cards go into one content file, made from card-text.md, with sources
    from card-stories.md.
 3. **The table.** Lamp, notebook, deck, sampaguita, Santo Niño, and the light and shadows.

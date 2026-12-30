@@ -1,7 +1,9 @@
 // What the daily card and a reading share: press and hold, let go, cut, put the piles in order, turn the top card.
+import { CARD_IDS } from './content/cards.ts';
 import { topOfPile } from './picture/air.ts';
 import type { Box } from './picture/motes.ts';
 import type { Scene, Shown } from './picture/scene.ts';
+import { restack, shuffled } from './rules/draw.ts';
 import { Bar } from './ui/bar.ts';
 import { byId } from './ui/dom.ts';
 import { setPixelSize } from './ui/pixels.ts';
@@ -14,10 +16,8 @@ export type Step = 'busy' | 'ask' | 'rest' | 'shuffle' | 'cut' | 'turn' | 'read'
 export interface Mode {
   /** The step has changed: show the right corner buttons. */
   stepped(step: Step): void;
-  /** Set the order of the deck. Called as the cards gather, before the cut. */
-  shuffle(): void;
-  /** The piles were put back together, the bottom one first. Returns the card on top. */
-  cut(picks: Pile[]): string;
+  /** The deck is cut, and this is the card on top. Called before anything else moves. */
+  drawn(id: string): void;
   /** The card has had its moment, large in the dark. */
   shown(id: string): void;
   resized(): void;
@@ -27,6 +27,8 @@ const PILE_NAMES = ['Left', 'Middle', 'Right'];
 /** What is asked before each pile is picked. */
 const CUT = ['Cut in three. Which pile goes at the bottom?', 'Which one goes in the middle?', 'And the last one goes on top.'];
 const SHORTEST_HOLD = 0.9;
+/** While the cards are held, the whole deck is shuffled again this often, in milliseconds. */
+const SHUFFLE_AGAIN = 2000;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export class Ceremony {
@@ -35,6 +37,9 @@ export class Ceremony {
   hint = '';
   private mode!: Mode;
   private now: Step = 'busy';
+  /** From bottom to top. Cards are only ever taken off the top. */
+  private deck: string[] = [];
+  private shuffling = 0;
   /** A pile is on its way to the new deck. */
   private isStacking = false;
   private pointer: number | null = null;
@@ -109,9 +114,16 @@ export class Ceremony {
 
   private startShuffle(hint: string) {
     this.step = 'shuffle';
+    // the shuffle is real. How long the cards are held decides which order they stop in
+    this.shuffle();
+    this.shuffling = setInterval(() => this.shuffle(), SHUFFLE_AGAIN);
     this.bar.show(hint);
     this.scene.liftDeck();
     this.scene.isHeld = true;
+  }
+
+  private shuffle() {
+    this.deck = shuffled(Math.random, CARD_IDS);
   }
 
   private shuffleForMe() {
@@ -131,6 +143,7 @@ export class Ceremony {
   /** Whatever is in the air goes back to being one deck on the table. */
   async lowerDeck() {
     const { scene } = this, { air } = scene;
+    clearInterval(this.shuffling);
     scene.isHeld = false;
     if (!air) return;
     const { lift, ring, split } = air;
@@ -142,8 +155,7 @@ export class Ceremony {
   private async gather() {
     this.step = 'busy';
     this.scene.isHeld = false;
-    // the shuffle is real: this is where the order is set, before the cut
-    this.mode.shuffle();
+    clearInterval(this.shuffling);
     this.bar.show('…');
     const { scene } = this, air = scene.air!, { lift, ring, speed } = air;
     await scene.tween(900, t => { air.ring = ring * (1 - t); air.lift = mix(lift, 1, t); air.speed = speed * (1 - t); });
@@ -170,7 +182,9 @@ export class Ceremony {
     let id = '';
     if (isLast) {
       // the card is settled here, before anything else moves
-      id = this.mode.cut([...air.picks] as Pile[]);
+      this.deck = restack(this.deck, air.picks);
+      id = this.deck.pop()!;
+      this.mode.drawn(id);
       this.step = 'busy';
       this.bar.show('…');
     }
@@ -196,8 +210,8 @@ export class Ceremony {
   }
 
   /** Slide the next card off the deck on the table. */
-  async drawFromDeck(id: string) {
-    const { scene } = this, from = { ...scene.table.deck }, card: Shown = (scene.card = { id, ...from, turn: 0, lift: 0 });
+  async drawNext() {
+    const { scene } = this, id = this.deck.pop()!, from = { ...scene.table.deck }, card: Shown = (scene.card = { id, ...from, turn: 0, lift: 0 });
     this.step = 'busy';
     this.bar.show('…');
     this.sound.snap();

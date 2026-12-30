@@ -31,15 +31,6 @@ export const localDay = (d: Date) =>
 
 export const isFirstDraw = (p: Progress, today: string) => p.first?.day !== today;
 
-export interface Deal {
-  /** The deck from bottom to top, pile after pile. */
-  order: string[];
-  /** The top card of each pile. */
-  tops: [string, string, string];
-}
-
-const pickOne = <T>(rng: Rng, from: readonly T[]) => from[Math.floor(rng() * from.length)];
-
 /** The same cards in a new order, every order equally likely. */
 export function shuffled(rng: Rng, deck: readonly string[]): string[] {
   const order = [...deck];
@@ -50,30 +41,14 @@ export function shuffled(rng: Rng, deck: readonly string[]): string[] {
   return order;
 }
 
-/**
- * Shuffle, then cut in three. The card is whatever lies on top of the chosen pile.
- * On the day's first draw only cards not yet found may lie on top, so the notebook can be
- * finished in 22 days. When fewer than three are left, piles share a top card.
- */
-export function shuffleAndCut(rng: Rng, deck: readonly string[], p: Progress, today: string): Deal {
-  const order = shuffled(rng, deck);
-  const topAt = [PILES[0] - 1, PILES[0] + PILES[1] - 1, DECK_SIZE - 1];
-  const isNew = (id: string) => !p.kept[id];
-  const onlyNew = isFirstDraw(p, today) && order.some(isNew);
-  const tops = topAt.map(at => {
-    if (!onlyNew || isNew(order[at])) return order[at];
-    const spare = order.map((_, i) => i).filter(i => isNew(order[i]) && !topAt.includes(i));
-    if (!spare.length) return null;
-    const from = pickOne(rng, spare);
-    [order[at], order[from]] = [order[from], order[at]];
-    return order[at];
-  });
-  const found = tops.filter(t => t !== null);
-  return { order, tops: tops.map(t => t ?? pickOne(rng, found)) as Deal['tops'] };
+/** Put the three piles back together: the first one picked goes to the bottom, the last on top. */
+export function restack(deck: readonly string[], picks: readonly number[]): string[] {
+  const starts = [0, PILES[0], PILES[0] + PILES[1]];
+  return picks.flatMap(p => deck.slice(starts[p], starts[p] + PILES[p]));
 }
 
-export function choosePile(p: Progress, deal: Deal, pile: 0 | 1 | 2, today: string): Progress {
-  const card = deal.tops[pile];
+/** The top card is drawn. It can be any card, kept before or not. */
+export function drawCard(p: Progress, card: string, today: string): Progress {
   const isFirst = isFirstDraw(p, today);
   return {
     ...p,

@@ -65,7 +65,7 @@ The phone remembers the volume and the animation. The sound itself always starts
   pixel drawings for everything but long text.
 - **Reading mode:** a separate page would lose the change of table. Adding it to `ritual.ts` would tangle two
   sets of rules. Chosen: `reading.ts` beside `ritual.ts`, with the shuffle, cut and turn they share
-  in `ceremony.ts`. Its rules are in `rules/spread.ts`.
+  in `ceremony.ts`.
 
 ## Done when
 - [ ] Both parts look and feel right to Ceej on his iPhone and iPad.

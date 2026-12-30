@@ -1,11 +1,11 @@
 // The daily card: ask, draw, read, keep it in the notebook.
-import type { Ceremony, Mode, Pile, Step } from './ceremony.ts';
+import type { Ceremony, Mode, Step } from './ceremony.ts';
 import { place } from './ceremony.ts';
-import { CARD_IDS, cardById } from './content/cards.ts';
+import { cardById } from './content/cards.ts';
 import type { Art } from './picture/art.ts';
 import type { Scene } from './picture/scene.ts';
 import {
-  canKeepOpen, choosePile, closeOpen, isComplete, isFirstDraw, keepOpen, keepWaiting, localDay, shuffleAndCut, waitingCard, type Deal,
+  canKeepOpen, closeOpen, drawCard, isComplete, keepOpen, keepWaiting, localDay, waitingCard,
 } from './rules/draw.ts';
 import type { Store } from './rules/store.ts';
 import type { Choice } from './ui/bar.ts';
@@ -20,7 +20,6 @@ import type { Sound } from './ui/sound.ts';
 const today = () => localDay(new Date());
 
 export class Ritual implements Mode {
-  private deal: Deal | null = null;
   private readonly book: Book;
   private readonly openButton = byId('open');
   private readonly closeButton = byId('close');
@@ -98,17 +97,8 @@ export class Ritual implements Mode {
 
   // ---- the draw ----
 
-  shuffle() {
-    this.deal = shuffleAndCut(Math.random, CARD_IDS, this.store.get(), today());
-  }
-
-  cut(picks: Pile[]) {
-    const pile = picks[2];
-    // the day may have turned since the shuffle; if so, shuffle by the new day's rules
-    const day = today(), saved = this.store.get();
-    if (isFirstDraw(saved, day) && saved.kept[this.deal!.tops[pile]] && !isComplete(saved)) this.shuffle();
-    const deal = this.deal!;
-    return this.store.update(p => choosePile(p, deal, pile, day)).open!.card;
+  drawn(id: string) {
+    this.store.update(p => drawCard(p, id, today()));
   }
 
   async shown(id: string) {

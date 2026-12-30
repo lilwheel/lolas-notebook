@@ -1,17 +1,18 @@
 // Reading for someone: a cleared table and three cards. Nothing here is ever saved.
-import type { Ceremony, Mode, Pile, Step } from './ceremony.ts';
+import type { Ceremony, Mode, Step } from './ceremony.ts';
 import { place } from './ceremony.ts';
-import { CARD_IDS, cardById } from './content/cards.ts';
+import { cardById } from './content/cards.ts';
 import type { Box } from './picture/motes.ts';
 import type { Scene } from './picture/scene.ts';
-import { localDay, shuffled } from './rules/draw.ts';
-import { restack, SPREAD } from './rules/spread.ts';
+import { localDay } from './rules/draw.ts';
 import { button, byId } from './ui/dom.ts';
 import type { Keepsake } from './ui/keepsake.ts';
 import type { Notes } from './ui/notes.ts';
 import { disk, layOver } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
 
+/** How many cards make a reading. They come off one deck, shuffled and cut once. */
+const SPREAD = 3;
 const ASK = 'Let them think of their question. Then they press and hold the cards.';
 /** What the button says for each card after the first. */
 const NEXT = ['', 'Draw the second card', 'Draw the last card'];
@@ -19,8 +20,6 @@ const NEXT = ['', 'Draw the second card', 'Draw the last card'];
 export class Reading implements Mode {
   /** True from the moment the table clears until everything is back. */
   isOn = false;
-  /** From bottom to top. Cards are only ever taken off the top. */
-  private deck: string[] = [];
   /** The card held up is new, so it still has to be placed. */
   private isNew = false;
   private isMeaningShown = false;
@@ -102,17 +101,10 @@ export class Reading implements Mode {
 
   // ---- the draw ----
 
-  shuffle() {
-    this.deck = shuffled(Math.random, CARD_IDS);
-  }
-
-  cut(picks: Pile[]) {
-    this.deck = restack(this.deck, picks);
-    return this.deck.pop()!;
-  }
+  drawn() { /* nothing in a reading is saved */ }
 
   private drawNext() {
-    if (this.table.step === 'draw') void this.table.drawFromDeck(this.deck.pop()!);
+    if (this.table.step === 'draw') void this.table.drawNext();
   }
 
   shown(id: string) {
