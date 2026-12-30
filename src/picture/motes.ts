@@ -4,17 +4,34 @@ import type { Air } from './air.ts';
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const DUST = 70, EMBERS = 220;
 
-export interface Mote { x: number; y: number; phase: number; pace: number; vx: number; vy: number }
+export interface Mote { x: number; y: number; phase: number; pace: number; vx: number; vy: number; /** 1 while it's busy helping */ busy: number }
 export interface Box { x: number; y: number; w: number; h: number }
 
 export class Dust {
   /** Places are measured from the flame. */
   readonly motes: Mote[] = Array.from({ length: DUST }, (_, i) => ({
-    x: ((i * 37) % 200) - 60, y: ((i * 53) % 190) - 80, phase: i * 1.7, pace: 0.5 + (i % 5) * 0.2, vx: 0, vy: 0,
+    x: ((i * 37) % 200) - 60, y: ((i * 53) % 190) - 80, phase: i * 1.7, pace: 0.5 + (i % 5) * 0.2, vx: 0, vy: 0, busy: 0,
   }));
 
+  /** Everything stops where it is. */
+  isStill = false;
+  /** Where each helper is needed, measured from the flame, or null when nobody needs help. */
+  helpAt: ((i: number) => { x: number; y: number }) | null = null;
+
   step(dt: number, time: number, lamp: { x: number; y: number }, cx: number, air: Air | null) {
-    for (const m of this.motes) {
+    if (this.isStill) return;
+    this.motes.forEach((m, i) => {
+      // every other one hurries over, some later than others, and they overshoot
+      const helps = this.helpAt && i % 2 === 0;
+      m.busy += ((helps ? 1 : 0) - m.busy) * Math.min(1, dt * (helps ? 5 : 1.6));
+      if (helps) {
+        const to = this.helpAt!(i), pull = 34 + (i % 9) * 9;
+        m.vx += ((to.x - m.x) * pull - m.vx * 8) * dt;
+        m.vy += ((to.y - m.y) * pull - m.vy * 8) * dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        return;
+      }
       const heat = Math.max(0, 1 - Math.hypot(m.x, m.y) / 45);
       let ax = Math.sin(time * 0.5 * m.pace + m.phase) * 2.2 + Math.sin(time * 1.3 + m.phase * 2) * 1.2;
       let ay = Math.cos(time * 0.4 * m.pace + m.phase) * 1.8 - 1.1 - heat * 9;
@@ -33,7 +50,7 @@ export class Dust {
       if (m.x > 150) m.x -= 230;
       if (m.y < -90) m.y += 230;
       if (m.y > 140) m.y -= 230;
-    }
+    });
   }
 }
 

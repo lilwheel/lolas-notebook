@@ -4,7 +4,8 @@ import { LAID, type Art } from './art.ts';
 import { LIT, stepOf } from './light.ts';
 import { Dust, Embers, type Box } from './motes.ts';
 import { C, Pix, type Rgb } from './pix.ts';
-import { buildTable, type Table } from './table.ts';
+import { buildTable, NINO, type Table } from './table.ts';
+import { LANDS, leanAt, NOTICED, OVER, spotOn, UPRIGHT } from './tumble.ts';
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -51,6 +52,10 @@ export class Scene {
   onRiffle: () => void = () => {};
   /** No movement: everything changes with a quick fade. */
   calm = false;
+  /** Called when the Santo Nino lands, and when he's back on his feet. */
+  onKnock: () => void = () => {};
+  /** Seconds since he was tapped, or -1. */
+  private tumble = -1;
   /** The picture being faded away from, and how much of it is left. */
   private before = new Uint8ClampedArray(0);
   private fade = 0;
@@ -63,7 +68,7 @@ export class Scene {
   private readonly turned = new Map<number, Turned>();
   private image!: ImageData;
   private frame!: Pix;
-  /** What each pixel belongs to: 0 the table, 1 a floating card, 2 the shown card, 3 the lifted notebook, 4 a card of a reading */
+  /** What each pixel belongs to: 0 the table, 1 a floating card, 2 the shown card, 3 the lifted notebook, 4 a card of a reading, 5 the Santo Nino */
   private owner!: Uint8Array;
   private own!: Float32Array;
   private lifted!: Float32Array;
@@ -87,6 +92,7 @@ export class Scene {
 
   setCalm(calm: boolean) {
     this.calm = calm;
+    if (calm) this.stopTumble();
     this.dip = this.flicker = 1;
   }
 
@@ -190,6 +196,34 @@ export class Scene {
     return canvas;
   }
 
+  /** Was the Santo Nino touched? If so, over he goes. */
+  tapNino(x: number, y: number): boolean {
+    const { nino } = this.table;
+    if (Math.abs(x - nino.x - 1) > 17 || y < nino.y - 60 || y > nino.y + 6) return false;
+    if (this.tumble < 0 && !this.calm) this.tumble = 0;
+    return true;
+  }
+
+  private stepTumble(dt: number) {
+    if (this.tumble < 0) return;
+    const was = this.tumble, now = (this.tumble += dt), { nino, lamp } = this.table, passes = (at: number) => was < at && now >= at;
+    if (passes(LANDS)) { this.dipFlame(0.72); this.onKnock(); }
+    if (passes(UPRIGHT)) this.onKnock();
+    this.dust.isStill = now > LANDS && now < NOTICED;
+    this.dust.helpAt = now < NOTICED || now > OVER - 0.25 ? null : i => {
+      // spread along the side they push from, jostling
+      const spot = spotOn(leanAt(now), 1 + ((i * 5) % 7) + Math.sin(now * 17 + i) * 2.5, 5 + ((i * 7) % 44));
+      return { x: nino.x - 12 + spot.x - lamp.x, y: nino.y - 6 + spot.y - lamp.y + Math.cos(now * 13 + i * 2) * 2 };
+    };
+    if (now >= OVER) this.stopTumble();
+  }
+
+  private stopTumble() {
+    this.tumble = -1;
+    this.dust.isStill = false;
+    this.dust.helpAt = null;
+  }
+
   liftDeck() {
     this.air = new Air(this.table);
     this.holding = 0;
@@ -217,7 +251,7 @@ export class Scene {
   private loop = (now: number) => {
     requestAnimationFrame(this.loop);
     if (document.hidden) { this.last = now; return; }
-    const busy = this.tweens.size > 0 || this.air !== null || this.fade > 0, gap = now - this.last;
+    const busy = this.tweens.size > 0 || this.air !== null || this.fade > 0 || this.tumble >= 0, gap = now - this.last;
     if (gap < (busy ? BUSY_FRAME : QUIET_FRAME) - 4) return;
     this.last = now;
     const dt = Math.min(0.1, gap / 1000);
@@ -249,6 +283,7 @@ export class Scene {
       if ((this.riffle += dt * air.speed) > 0.5) { this.riffle = 0; this.onRiffle(); }
     }
     air?.step(dt);
+    this.stepTumble(dt);
     this.dust.step(dt, this.time, this.table.lamp, this.table.cx, air);
     this.embers.step(dt, this.time, this.table.cx, air, card);
     this.flicker = 1 + sway(this.time * 3) * 0.028;
@@ -284,6 +319,7 @@ export class Scene {
         if (by > 0) to.set(from.subarray(y * row, (y + 1) * row - by), y * row + by);
         else if (by < 0) to.set(from.subarray(y * row - by, (y + 1) * row), y * row);
       }
+    this.paintNino();
     this.stampFading(t.strand.pix, t.strand.x, t.strand.y, this.cleared);
     if (!air)
       for (let i = 0; i < 5; i++) {
@@ -297,6 +333,21 @@ export class Scene {
     this.laid.forEach((id, i) => { if (i !== this.taken) this.paintLaid(id, this.slot(i)); });
     // once it's off the table, the shadows lying there no longer fall on it
     if (k > 0) for (let j = Math.max(0, y); j < Math.min(t.h, y + book.h); j++) this.owner.fill(3, j * t.w + Math.max(0, x), j * t.w + Math.min(t.w, x + book.w));
+  }
+
+  private paintNino() {
+    const { nino, w, h } = this.table, { pix } = nino, lean = this.tumble < 0 ? 0 : leanAt(this.tumble), a = (lean * Math.PI) / 180;
+    // he tips over the corner of his stand nearest the lamp
+    const x0 = nino.x - 12, y0 = nino.y - 6, cos = Math.cos(a), sin = Math.sin(a), { y: drop } = spotOn(lean, 0, 0), reach = lean ? 58 : 34;
+    for (let y = Math.max(0, y0 - 58); y < Math.min(h, y0 + 14); y++) for (let x = Math.max(0, x0 - reach); x < Math.min(w, x0 + 34); x++) {
+      const dx = x - x0, dy = y - y0 - drop;
+      const u = Math.round(dx * cos + dy * sin) + NINO.x - 12, v = Math.round(dy * cos - dx * sin) + NINO.y - 6;
+      if (u < 0 || v < 0 || u >= pix.w || v >= pix.h) continue;
+      const s = (v * pix.w + u) * 4, p = (y * w + x) * 4;
+      if (pix.data[s + 3] < 128) continue;
+      for (let k = 0; k < 3; k++) this.frame.data[p + k] = pix.data[s + k];
+      this.owner[y * w + x] = 5;
+    }
   }
 
   private paintLaid(id: string, { x, y, w, h }: Box) {
@@ -410,7 +461,7 @@ export class Scene {
 
   /** The lamp is the only light. Everything painted so far is seen by it. */
   private light() {
-    const { reach, shade, clearShade, w, h, lamp } = this.table, unshadowed = Math.min(1, this.cleared * 1.2), { owner, own, lifted, air, card } = this, d = this.frame.data;
+    const { reach, shade, clearShade, ninoShade, w, h, lamp } = this.table, standing = this.tumble < 0 ? 1 : Math.max(0, 1 + leanAt(this.tumble) / 45), unshadowed = Math.min(1, this.cleared * 1.2), { owner, own, lifted, air, card } = this, d = this.frame.data;
     const glow = Math.max(air ? air.lift * (1 - air.down) * 0.45 : 0, card ? card.lift : 0);
     const power = this.flicker * this.dip * 1.18, room = 1 - this.veil * 0.86;
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
@@ -418,7 +469,8 @@ export class Scene {
       let v: number;
       if (owner[i] === 2) v = mix(far, own[i], glow);
       else {
-        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1 : mix(shade[i], clearShade[i], unshadowed));
+        v = far * (1 - glow * 0.5) * (owner[i] === 3 ? 1
+          : Math.min(owner[i] === 5 ? 1 : mix(shade[i], clearShade[i], unshadowed), mix(1, ninoShade[i], Math.min(1, standing))));
         // the cards of a reading are turned to the lamp, so all three can be read
         if (owner[i] === 4) v = (0.55 + far * 0.35) * (1 - glow * 0.5);
         if (owner[i] === 1) v = mix(far * 0.9, own[i] * (1.05 - (0.35 * Math.max(0, x - lamp.x)) / 170), lifted[i]);
@@ -448,6 +500,9 @@ export class Scene {
       if (x < 0 || y < 0 || x >= w || y >= h) return;
       const twinkle = 0.55 + 0.45 * Math.sin(this.time * 1.1 * m.pace + m.phase);
       this.add(EMBER_DEEP, x, y, Math.min(0.75, Math.max(0, reach[y * w + x] - 0.3) * twinkle * power * (1 - this.veil * 0.6)));
+      // the busy ones carry a little of the lamp with them
+      if (m.busy > 0.05) for (const [ox, oy, a] of [[0, 0, 0.8], [1, 0, 0.3], [-1, 0, 0.3], [0, 1, 0.3], [0, -1, 0.3]])
+        this.add(EMBER_PALE, x + ox, y + oy, m.busy * a * (1 - this.veil));
     });
   }
 
