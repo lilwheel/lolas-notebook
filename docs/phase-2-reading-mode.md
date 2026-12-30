@@ -27,7 +27,7 @@ How it is made: `picture/light.ts` holds the lamp's steps, shared by the table a
 1. "Reading mode" sits at the upper right. The notebook, the loose sampaguita and their
    shadows fade in place. Specks drift up from them and end in a small burst. The deck slides to the
    side. A little over a second.
-2. The lamp and the Santo Nino never move, and the garland at his feet stays.
+2. The lamp and the Santo Nino stay where they are, and the garland at his feet stays.
 3. The client shuffles once and cuts once, as in the daily draw. That is how readings are usually done:
    shuffle, cut in three, put the piles back together, then take the cards off the top.
 4. The card comes up with no writing. "Show meaning" brings up its meaning and Lola's words. It is
@@ -58,6 +58,12 @@ Corner icons are gold when on, and grey with a cross when off. A wheel under the
 - **How the shuffle works.** A small note. If the rules of the draw change, change the note too.
 
 The phone remembers the volume and the animation. The sound itself always starts off.
+
+## Hidden: the Santo Nino topples
+Tap him while the table is quiet and he tips over at once, towards the lamp. The dust near the lamp
+stops for about a second, then hurries over and clumsily stands him up again. He never breaks and
+his face never changes: the joke is on the helpers. With animation off he stays standing. Nothing on
+screen hints at it. The timing is in `picture/tumble.ts`.
 
 ## Approaches considered
 - **Notebook:** drawing whole pages on the canvas would lose text size settings, scrolling and

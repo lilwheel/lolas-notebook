@@ -11,7 +11,8 @@ the first step that isn't ticked.
 ## Rules that never change
 - The plan is docs/phase-x-0-lolas-notebook.md. Don't add features that aren't in it.
 - The lamp is the only light. The one exception is the embers around the cards.
-- The Santo Niño is treated with respect. Never move him or make him frightening.
+- The Santo Niño is treated with respect. Never make him frightening, break him or change his face.
+  He moves only when he's tapped: he topples and the dust stands him back up. Ceej asked for that.
 - History is only what docs/card-stories.md supports. Never add or stretch a claim.
 - Don't rewrite Lola's words. Suggest, and let Ceej decide.
 - Nothing personal leaves the phone: no accounts, no server, no tracking. The player's question
