@@ -53,6 +53,8 @@ plan wins. Tick these off here as you go, so the next session knows where to car
 - [ ] **5. Lola's words.** **STOP: ask A4.**
 - [x] **6. GitHub.** **STOP: ask A5 to A7**, then walk him through the set-up. Nothing leaves
       his computer before A5 is answered.
+- [ ] **Phase 2.** Follow [its plan](docs/phase-2-reading-mode.md). It comes before step 5, because Ceej
+      paused Lola's words for it.
 - [ ] **7. Finish.** Run every check in section 9 of the plan. Open a pull request.
       **STOP: he tests it and merges it himself.**
 - [ ] **8. After it's live.** Open the real address, check it works, and give him the link.
@@ -85,6 +87,7 @@ If GitHub asks him to sign in, he does that himself, in the browser.
 |---|---|
 | CLAUDE.md | The rules you load every session |
 | docs/phase-x-0-lolas-notebook.md | The plan: what to build, and when it's done |
+| docs/phase-2-reading-mode.md | The second plan: the pixel notebook, then reading for someone |
 | docs/lolas-notebook-mock-up.html | The mock-up he has played and likes. Match it. Don't build on its code |
 | docs/animation-guide.md | How things move, the light, the particles, and the limits |
 | docs/card-text.md | What every card says on screen |

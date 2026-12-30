@@ -1,6 +1,7 @@
 // Paints the table, the lamp and the cards, one small grid of pixels scaled up by whole numbers.
 import { Air } from './air.ts';
 import type { Art } from './art.ts';
+import { LIT, stepOf } from './light.ts';
 import { Dust, Embers, type Box } from './motes.ts';
 import { C, Pix, type Rgb } from './pix.ts';
 import { buildTable, type Table } from './table.ts';
@@ -12,15 +13,6 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const sway = (t: number) => Math.sin(t * 1.7) + Math.sin(t * 3.3 + 1.5) * 0.5 + Math.sin(t * 7.1 + 0.3) * 0.25;
 
 const BUSY_FRAME = 1000 / 24, QUIET_FRAME = 1000 / 12;
-const LEVELS = 11;
-/** Spreads the steps of light into a fine weave instead of hard bands. */
-const WEAVE = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - 0.5) * 0.95);
-/** For each step of light, what every shade of red, green and blue becomes. Dim light turns warm. */
-const LIT = Array.from({ length: LEVELS + 2 }, (_, level) => {
-  const q = level / LEVELS;
-  const table = (f: (v: number) => number) => Uint8ClampedArray.from({ length: 256 }, (_, v) => f(v));
-  return [table(v => v * q * 1.16 + 5), table(v => v * q ** 1.14 + 3), table(v => v * q ** 1.45 + 6)] as const;
-});
 
 /** The one card being shown to the player. */
 export interface Shown extends Box {
@@ -325,8 +317,7 @@ export class Scene {
         if (owner[i] === 1) v = mix(far * 0.9, own[i] * (1.05 - (0.35 * Math.max(0, x - lamp.x)) / 170), lifted[i]);
         v *= room;
       }
-      const level = clamp(Math.round(v * power * LEVELS + WEAVE[(y & 3) * 4 + (x & 3)]), 0, LEVELS + 1);
-      const [r, g, b] = LIT[level], p = i * 4;
+      const [r, g, b] = LIT[stepOf(v * power, x, y)], p = i * 4;
       d[p] = r[d[p]];
       d[p + 1] = g[d[p + 1]];
       d[p + 2] = b[d[p + 2]];

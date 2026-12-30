@@ -13,6 +13,7 @@ import { byId, writtenDate } from './ui/dom.ts';
 import { askToStay, canInstallNow, HOW, installNow, shouldOffer, WHY } from './ui/install.ts';
 import { Keepsake } from './ui/keepsake.ts';
 import { Notes } from './ui/notes.ts';
+import { layOver, setPixelSize } from './ui/pixels.ts';
 import type { Sound } from './ui/sound.ts';
 
 type Step = 'ask' | 'rest' | 'shuffle' | 'busy' | 'cut' | 'turn' | 'read' | 'book';
@@ -54,6 +55,7 @@ export class Ritual {
     this.closeButton.onclick = () => this.close();
     addEventListener('keydown', e => { if (e.key === 'Escape' && !this.keepsake.isOpen) this.close(); });
     addEventListener('resize', () => this.resized());
+    this.fit();
     this.listenToTable();
   }
 
@@ -120,11 +122,7 @@ export class Ritual {
   }
 
   private touched(x: number, y: number, hold: () => void) {
-    const { book, deck } = this.scene.table;
-    const on = (b: { x: number; y: number; w: number; h: number }, slack = 0) =>
-      x > b.x - slack && x < b.x + b.w + slack && y > b.y - slack && y < b.y + b.h + slack;
     if (this.step === 'turn') void this.turn();
-    else if ((this.step === 'ask' || this.step === 'rest') && on(book) && !on(deck)) this.openBook();
     else if (this.step === 'rest') {
       if (this.scene.calm) return this.shuffleForMe();
       this.startShuffle('Keep holding. They move on their own.');
@@ -359,8 +357,15 @@ export class Ritual {
     this.closeButton.hidden = step !== 'read' && step !== 'book';
   }
 
+  private fit() {
+    setPixelSize(this.scene.scale);
+    layOver('open', this.scene.table.book, this.scene.scale);
+  }
+
   private resized() {
     this.scene.resize();
+    this.fit();
+    if (this.step === 'book') this.book.fit();
     const { card } = this.scene;
     if (!card) return;
     if (this.step === 'read') Object.assign(card, this.arrange());

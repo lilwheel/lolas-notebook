@@ -78,7 +78,7 @@ Rules:
 ### The notebook
 - Its name is **Mga kwento ni Lola**, on the cover and on the first page. The app itself is
   still called Lola's Notebook.
-- Tapping the notebook on the table opens it. An "Open notebook" button does the same.
+- Tapping the notebook on the table opens it. (The "Open notebook" button went in phase 2.)
 - First page: 22 spaces, in card order. Kept cards show their picture. Missing ones show a
   dashed outline with the number only.
 - Tapping a card opens its page: the card, its date, meaning, Lola's words, what the player
@@ -193,7 +193,7 @@ Animation is half of this project. Follow docs/animation-guide.md, and give it r
 | Later | Why it waits |
 |---|---|
 | Daily notification (X.1) | A static page can't send one by itself. It needs a small scheduled sender and a stored sign-up for each phone. |
-| Reading for yourself with several cards | Get the one-card ritual right first. |
+| Reading with several cards | Get the one-card ritual right first. Now planned in phase-2-reading-mode.md. |
 | Reversed cards | Planned as a second lap, once all 22 are found. See docs/reversed-cards.md. |
 | The other 56 cards | Their stories haven't been researched. |
 | A true home screen widget | It needs a native app, and Ceej doesn't want app store fees for now. |

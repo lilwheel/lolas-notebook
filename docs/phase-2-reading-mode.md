@@ -1,0 +1,56 @@
+# Phase 2: a notebook in pixels, and reading for someone
+
+**Status: Part 1 is being built. Part 2 is approved and waits for Part 1.**
+Settled with Ceej on 30 December 2026. The rules in phase-x-0-lolas-notebook.md still hold,
+except where this file changes them.
+
+## Why
+The notebook should belong to the same world as the table. And a player should be able to use the
+app to read three cards for a person sitting in front of them (the client).
+
+## Not doing
+Nothing online, no accounts, no typed questions. No names for the three places. No reversed cards.
+Readings never touch the daily card or the notebook, and are not stored after leaving.
+
+## Part 1: small changes and the notebook
+- "Sound off" becomes a pixel speaker, in the same gold.
+- The "Open notebook" button goes. Tapping the notebook opens it. A keyboard or a screen reader
+  finds an invisible button lying on the notebook.
+- Pixels for the notebook's paper, edges, frames, titles, numbers and buttons. Pages turn in steps.
+- **Long text stays in Kalam and Alegreya.** Ceej chose this, because long text must be easy to read.
+
+How it is made: `picture/light.ts` holds the lamp's steps, shared by the table and the paper.
+`picture/letters.ts` holds a 5 x 7 alphabet drawn for this app. `picture/paper.ts` draws the page.
+`ui/pixels.ts` turns them into page elements, sized by one CSS value, `--px`.
+
+## Part 2: reading mode
+1. "Reading mode" sits at the upper right. The particles swirl round the notebook and the loose
+   sampaguita, which vanish in a small burst. The deck slides to the side. About 1.5 seconds.
+2. The lamp and the Santo Nino never move, and the garland at his feet stays.
+3. The client holds to shuffle, cuts and turns the card, as in the daily draw.
+4. The card comes up with no writing. "Show meaning" brings up its meaning and Lola's words. It is
+   off again for each new card.
+5. "Place on the table" sets it down. Three times, from one deck, so no card repeats. The choice is
+   real each time: the shuffle sets the order and the chosen pile's top card is the card.
+6. The three cards lie in a row, a little smaller, because three at full size don't fit across an
+   iPhone. Tapping one shows it large.
+7. After the third, a pixel save icon appears at the lower right. It makes a clean picture of the
+   table and the cards, without buttons, and uses the same share menu as the daily card.
+8. "Back to daily reading" sits at the upper right in this mode, and swirls everything back.
+9. With reduced motion on, things change places at once. Every step works by keyboard.
+
+## Approaches considered
+- **Notebook:** drawing whole pages on the canvas would lose text size settings, scrolling and
+  screen readers. Pixel filters over the web page blur the text. Chosen: real page elements, with
+  pixel drawings for everything but long text.
+- **Reading mode:** a separate page would lose the swirl. Adding it to `ritual.ts` would tangle two
+  sets of rules. Chosen: its own file beside `ritual.ts`, sharing the shuffle, cut and turn.
+
+## Done when
+- [ ] Part 1 looks right to Ceej on his iPhone and iPad.
+- [ ] Notebook works by keyboard, with large text, sideways, and with reduced motion.
+- [ ] Every card name, number and button has all its letters (tested).
+- [ ] A reading of three never repeats a card, and each matches its pile (tested over many draws).
+- [ ] A reading leaves the saved daily progress exactly as it was (tested).
+- [ ] Leaving halfway, turning the phone and reloading in a reading all behave.
+- [ ] The saved picture shows three cards and no buttons.

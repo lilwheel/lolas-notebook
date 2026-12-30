@@ -1,5 +1,6 @@
 // Off until someone turns it on. Everything is made here, so there are no sound files.
 import { byId } from './dom.ts';
+import { speaker } from './pixels.ts';
 
 export class Sound {
   private context: AudioContext | null = null;
@@ -8,14 +9,15 @@ export class Sound {
 
   constructor() {
     const control = byId('sound');
+    control.append(speaker(false));
     control.onclick = () => {
       try {
         this.toggle();
       } catch {
-        control.textContent = 'No sound here';
+        control.ariaLabel = 'No sound here';
         return;
       }
-      control.textContent = this.on ? 'Sound on' : 'Sound off';
+      control.replaceChildren(speaker(this.on));
       control.ariaPressed = String(this.on);
     };
     document.addEventListener('visibilitychange', () => {
