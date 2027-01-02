@@ -4,6 +4,7 @@ import { LAID, type Art } from './art.ts';
 import { LIT, stepOf } from './light.ts';
 import { Dust, Embers, type Box } from './motes.ts';
 import { C, Pix, type Rgb } from './pix.ts';
+import { Smooth } from './smooth.ts';
 import { buildTable, NINO, type Table } from './table.ts';
 import { LANDS, leanAt, NOTICED, OVER, spotOn, UPRIGHT } from './tumble.ts';
 
@@ -12,6 +13,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 /** Three slow waves at uneven speeds, so the flicker never visibly repeats. */
 const sway = (t: number) => Math.sin(t * 1.7) + Math.sin(t * 3.3 + 1.5) * 0.5 + Math.sin(t * 7.1 + 0.3) * 0.25;
+
+/** How everything moves: in steps like an old console, smoothly, or not at all. */
+export type Look = '90s' | 'hd' | 'fade';
 
 const BUSY_FRAME = 1000 / 24, QUIET_FRAME = 1000 / 12;
 /** How long a change takes when nothing moves, in milliseconds. */
@@ -50,8 +54,12 @@ export class Scene {
   glint = -1;
   /** Called about twice a second or faster while the cards turn, for the sound. */
   onRiffle: () => void = () => {};
-  /** No movement: everything changes with a quick fade. */
-  calm = false;
+  private look: Look = '90s';
+  private readonly smooth: Smooth;
+  private zoom = 1;
+  /** When the table was last painted, and how long that takes. */
+  private tableAt = 0;
+  private tableCost = 4;
   /** Called when the Santo Nino lands, and when he's back on his feet. */
   onKnock: () => void = () => {};
   /** Seconds since he was tapped, or -1. */
@@ -82,7 +90,8 @@ export class Scene {
   private savings = 0;
   private slowFor = 0;
 
-  constructor(canvas: HTMLCanvasElement, art: Art) {
+  constructor(canvas: HTMLCanvasElement, over: HTMLCanvasElement, art: Art) {
+    this.smooth = new Smooth(over, art.back, art.faces);
     this.canvas = canvas;
     this.out = canvas.getContext('2d', { alpha: false })!;
     this.art = art;
@@ -90,9 +99,24 @@ export class Scene {
     requestAnimationFrame(this.loop);
   }
 
-  setCalm(calm: boolean) {
-    this.calm = calm;
-    if (calm) this.stopTumble();
+  /** No movement: everything changes with a quick fade. */
+  get calm() {
+    return this.look === 'fade';
+  }
+
+  private get isSmooth() {
+    return this.look === 'hd';
+  }
+
+  /** The smooth look is also quicker. */
+  private get pace() {
+    return this.isSmooth ? 1.8 : 1;
+  }
+
+  setLook(look: Look) {
+    this.look = look;
+    this.smooth.clear();
+    if (this.calm) this.stopTumble();
     this.dip = this.flicker = 1;
   }
 
@@ -106,6 +130,7 @@ export class Scene {
     const s = Math.max(1, Math.floor(Math.min(vw / 176, vh / 300) * d));
     const w = Math.ceil((vw * d) / s), h = Math.ceil((vh * d) / s);
     if (this.table?.w === w && this.table.h === h) return;
+    this.zoom = s;
     this.canvas.width = w;
     this.canvas.height = h;
     this.canvas.style.width = `${(w * s) / d}px`;
@@ -139,7 +164,7 @@ export class Scene {
     return new Promise(done => {
       let t = 0;
       const run = (dt: number) => {
-        t = Math.min(1, t + (dt * 1000) / ms);
+        t = Math.min(1, t + (dt * 1000 * this.pace) / ms);
         change(ease(t));
         if (t === 1) { this.tweens.delete(run); done(); }
       };
@@ -251,6 +276,7 @@ export class Scene {
   private loop = (now: number) => {
     requestAnimationFrame(this.loop);
     if (document.hidden) { this.last = now; return; }
+    if (this.isSmooth) return this.smoothLoop(now);
     const busy = this.tweens.size > 0 || this.air !== null || this.fade > 0 || this.tumble >= 0, gap = now - this.last;
     if (gap < (busy ? BUSY_FRAME : QUIET_FRAME) - 4) return;
     this.last = now;
@@ -259,6 +285,27 @@ export class Scene {
     this.advance(dt);
     this.paint();
   };
+
+  /** As many pictures a second as the screen shows. The big-pixel table underneath needs fewer. */
+  private smoothLoop(now: number) {
+    const isChanging = this.tweens.size > 0 || this.tumble >= 0, gap = now - this.last;
+    const isMoving = isChanging || this.air !== null || this.card !== null || this.embers.all.some(s => s.glow > 0.04);
+    if (!isMoving && gap < 1000 / 30 - 4) return;
+    this.last = now;
+    if (this.isHeld) this.saveEffort(gap);
+    this.advance(Math.min(0.1, gap / 1000));
+    // a slow phone repaints the table less often, so the cards themselves stay smooth
+    if (now - this.tableAt >= (isChanging ? this.tableCost * 2.5 : 1000 / 30) - 4) {
+      const start = performance.now();
+      this.paint();
+      this.tableAt = now;
+      this.tableCost += (performance.now() - start - this.tableCost) * 0.1;
+    }
+    this.smooth.paint({
+      table: this.table, zoom: this.zoom, time: this.time, air: this.air, card: this.card, embers: this.embers.all, dust: this.dust.motes,
+      power: this.flicker * this.dip, veil: this.veil, glint: this.glint, savings: this.savings,
+    });
+  }
 
   /** If a phone can't manage 18 pictures a second, give up embers first, then dust, then the ripple. */
   private saveEffort(gap: number) {
@@ -269,7 +316,7 @@ export class Scene {
   private advance(dt: number) {
     this.time += dt;
     for (const run of [...this.tweens]) run(dt);
-    const { air, card } = this;
+    const { air, card, pace } = this;
     this.fade = Math.max(0, this.fade - dt * 1000 / FADE);
     if (this.calm) {
       air?.settleNow();
@@ -277,28 +324,34 @@ export class Scene {
     }
     if (air && this.isHeld) {
       this.holding += dt;
-      air.lift = Math.min(1, air.lift + dt * 1.05);
-      if (air.lift > 0.5) air.ring += (1 - air.ring) * Math.min(1, dt * 2.4);
+      air.lift = Math.min(1, air.lift + dt * 1.05 * pace);
+      if (air.lift > 0.5) air.ring += (1 - air.ring) * Math.min(1, dt * 2.4 * pace);
       air.speed = Math.min(4.2, 0.8 + this.holding * 1.1);
       if ((this.riffle += dt * air.speed) > 0.5) { this.riffle = 0; this.onRiffle(); }
     }
-    air?.step(dt);
+    air?.step(dt, pace);
     this.stepTumble(dt);
     this.dust.step(dt, this.time, this.table.lamp, this.table.cx, air);
     this.embers.step(dt, this.time, this.table.cx, air, card);
     this.flicker = 1 + sway(this.time * 3) * 0.028;
-    if (!card && !air && Math.random() < 0.006) this.dip = 0.62;
-    this.dip += (1 - this.dip) * 0.22;
+    // these were set by eye for the old look's own pictures a second
+    const old = this.isSmooth ? dt * 24 : 1;
+    if (!card && !air && Math.random() < 0.006 * old) this.dip = 0.62;
+    this.dip += (1 - this.dip) * (1 - 0.78 ** old);
   }
 
   private paint() {
     this.owner.fill(0);
     this.paintTable();
-    if (this.air) this.paintAir(this.air);
-    if (this.card) this.paintShown(this.card);
+    if (!this.isSmooth) {
+      if (this.air) this.paintAir(this.air);
+      if (this.card) this.paintShown(this.card);
+    }
     this.light();
-    this.paintDust();
-    this.paintEmbers();
+    if (!this.isSmooth) {
+      this.paintDust();
+      this.paintEmbers();
+    }
     this.paintFlame();
     if (this.fade > 0) this.mixBefore();
     this.out.putImageData(this.image, 0, 0);

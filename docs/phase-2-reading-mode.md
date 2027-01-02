@@ -59,8 +59,13 @@ A second icon under the speaker turns the text at the bottom off and on. The pho
 ## Settings
 Corner icons are gold when on, and grey with a cross when off. A wheel under them opens Settings:
 - **Volume.** Moving it up turns the sound on. All the way down turns it off.
-- **Animation.** Off means nothing floats or moves: every change is one quick fade. Until it is
-  touched, the phone's own "reduce motion" setting decides.
+- **Animation.** A slider with three stops:
+  - **90s:** the original. 24 pictures a second, big pixels, slow on purpose.
+  - **HD-2D:** the middle, and where everyone starts. The table stays in big pixels. Cards, embers and
+    dust are drawn over it at full sharpness, as often as the screen can show, with soft shadows and
+    a glow from the lamp. Everything takes a little over half the time.
+  - **Fade:** nothing moves. Every change is one quick fade. If the phone asks for less motion, it
+    starts here until they choose.
 - **How the shuffle works.** A small note. If the rules of the draw change, change the note too.
 
 The phone remembers the volume and the animation. The sound itself always starts off.

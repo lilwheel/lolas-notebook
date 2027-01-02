@@ -33,6 +33,8 @@ body {
 }
 canvas { image-rendering: pixelated; }
 #table { position: fixed; left: 0; top: 0; touch-action: none; cursor: pointer; }
+/* the smooth look is drawn over the table, and lets every touch through */
+#smooth { position: fixed; left: 0; top: 0; image-rendering: auto; pointer-events: none; }
 button {
   font: inherit; color: inherit; background: none; border: 0; min-height: 44px; min-width: 44px; padding: 8px 14px;
   cursor: pointer; touch-action: manipulation;
@@ -144,8 +146,10 @@ details li a { display: inline-block; padding: 6px 0; }
 .panel b { font-weight: 400; color: var(--bright); }
 .panel .small { font-size: .9rem; }
 .panel .choices { color: var(--lamp); }
-.panel .row { display: flex; align-items: center; justify-content: space-between; }
-#animation { display: grid; place-items: center end; padding-right: 0; }
+.panel .stops { display: flex; justify-content: space-between; margin: -6px 0 14px; font-size: .9rem; }
+.panel .stops span { flex: 1; text-align: center; }
+.panel .stops span:first-child { text-align: left; }
+.panel .stops span:last-child { text-align: right; }
 .panel input {
   display: block; width: 100%; height: 44px; margin: 0 0 6px; appearance: none; -webkit-appearance: none; cursor: pointer; border-radius: 0;
   background: linear-gradient(#6e4530, #6e4530) center / 100% calc(var(--px) * 2) no-repeat;
@@ -154,5 +158,9 @@ details li a { display: inline-block; padding: 6px 0; }
 .panel input::-moz-range-thumb { width: calc(var(--px) * 7); height: calc(var(--px) * 11); background: #e0a030; border: 0; border-radius: 0; }
 .panel input:focus-visible { outline: 2px solid var(--lamp); }
 
-/* animation off, or the phone asks for less motion: only quick fades */
+/* smooth and quicker */
+.hd .notes > * { animation-duration: .5s; animation-delay: calc(var(--i) * .18s); }
+.hd .book, .hd .leaf { animation-duration: .25s; }
+
+/* only quick fades */
 .calm .book, .calm .leaf, .calm .notes > * { animation: fade-in .2s both; }

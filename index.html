@@ -18,6 +18,7 @@
 <body>
 <h1 class="unseen">Lola's Notebook</h1>
 <canvas id="table" aria-hidden="true"></canvas>
+<canvas id="smooth" aria-hidden="true"></canvas>
 <button id="open" class="over" type="button" aria-label="Open the notebook" hidden></button>
 <div id="laid" aria-label="Cards on the table" role="group"></div>
 <header class="corners">
@@ -48,8 +49,9 @@
   <h2 id="settings-title"></h2>
   <label for="volume">Volume</label>
   <input id="volume" type="range" min="0" max="100" step="5">
-  <div class="row"><span id="animation-label">Animation</span><button id="animation" type="button" role="switch" aria-labelledby="animation-label"></button></div>
-  <p class="small">With animation off, everything changes with a quick fade.</p>
+  <label for="animation">Animation</label>
+  <input id="animation" type="range" min="0" max="2" step="1">
+  <div class="stops" aria-hidden="true"><span>90s</span><span>HD-2D</span><span>Fade</span></div>
   <div class="choices"><button id="about-shuffle" type="button">How the shuffle works</button><button class="done" type="button">Done</button></div>
 </dialog>
 <dialog id="shuffle-note" class="panel" aria-labelledby="shuffle-title">

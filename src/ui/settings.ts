@@ -1,14 +1,18 @@
 // The settings panel: volume, animation, and how the shuffle works.
-import type { Scene } from '../picture/scene.ts';
+import type { Look, Scene } from '../picture/scene.ts';
 import { C } from '../picture/pix.ts';
 import { byId } from './dom.ts';
 import { recall, remember } from './memory.ts';
-import { gear, lettering, toggle } from './pixels.ts';
+import { gear, lettering } from './pixels.ts';
 import type { Sound } from './sound.ts';
+
+/** From left to right on the slider. */
+const LOOKS: readonly Look[] = ['90s', 'hd', 'fade'];
+const NAMES: Record<Look, string> = { '90s': '90s, slow and stepped', hd: 'HD-2D, smooth and quicker', fade: 'Fade, nothing moves' };
 
 export class Settings {
   private readonly lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  private readonly animation = byId('animation');
+  private readonly animation = byId<HTMLInputElement>('animation');
   private readonly scene: Scene;
 
   constructor(scene: Scene, sound: Sound) {
@@ -33,25 +37,28 @@ export class Settings {
     volume.oninput = () => sound.setVolume(Number(volume.value));
     volume.onchange = () => sound.snap();
 
-    this.animation.onclick = () => {
-      remember('animation', this.isMoving ? 'off' : 'on');
+    this.animation.oninput = () => {
+      remember('animation', LOOKS[Number(this.animation.value)]);
       this.apply();
     };
     this.lessMotion.addEventListener('change', () => this.apply());
     this.apply();
   }
 
-  /** What they chose here. Until they choose, the phone's own motion setting decides. */
-  private get isMoving() {
+  /** What they chose here. Until they choose, it's the middle one, or only fades if the phone asks for less motion. */
+  private get look(): Look {
     const chosen = recall('animation');
-    return chosen ? chosen === 'on' : !this.lessMotion.matches;
+    // the two words this was saved with before there were three to choose from
+    if (chosen === 'off') return 'fade';
+    return LOOKS.find(look => look === chosen) ?? (chosen !== 'on' && this.lessMotion.matches ? 'fade' : 'hd');
   }
 
   private apply() {
-    const on = this.isMoving;
-    this.scene.setCalm(!on);
-    document.documentElement.classList.toggle('calm', !on);
-    this.animation.replaceChildren(toggle(on));
-    this.animation.ariaChecked = String(on);
+    const { look } = this, { classList } = document.documentElement;
+    this.scene.setLook(look);
+    classList.toggle('calm', look === 'fade');
+    classList.toggle('hd', look === 'hd');
+    this.animation.value = String(LOOKS.indexOf(look));
+    this.animation.setAttribute('aria-valuetext', NAMES[look]);
   }
 }
