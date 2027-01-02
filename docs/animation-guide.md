@@ -38,6 +38,10 @@ hardware tricks of the time rather than that game's own method.
 - **Edge light:** a one-pixel warm line on the side facing the lamp, fading with distance.
 - **Hover:** each pile bobs on its own timing, about 4 pixels. Never in step.
 
+**Two looks share one set of movements.** This guide describes the 90s look. HD-2D moves the same cards,
+embers and dust, 1.8 times as fast, and only draws them differently (`picture/smooth.ts`). Change a
+movement once, and both follow.
+
 ## 3. Particles
 
 There are two kinds, and both are the colour of the lamp.

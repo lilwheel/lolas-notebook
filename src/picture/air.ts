@@ -53,11 +53,11 @@ export class Air {
     });
   }
 
-  step(dt: number) {
+  step(dt: number, pace = 1) {
     this.time += dt;
     this.spin += this.speed * dt;
     // springs run at 60 steps a second, however often the picture is shown
-    for (this.owed += dt * 60; this.owed >= 1; this.owed--)
+    for (this.owed += dt * 60 * pace; this.owed >= 1; this.owed--)
       this.cards.forEach((c, i) => {
         const to = (c.to = this.pose(i));
         c.vx = (c.vx + (to.x - c.x) * 0.045) * 0.8;

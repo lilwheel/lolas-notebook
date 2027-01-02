@@ -14,7 +14,7 @@ import { Sound } from './ui/sound.ts';
 
 workOffline();
 const art = await loadArt(CARDS.map(c => ({ id: c.id, numeral: numeral(c), name: c.name })));
-const scene = new Scene(byId<HTMLCanvasElement>('table'), art);
+const scene = new Scene(byId<HTMLCanvasElement>('table'), byId<HTMLCanvasElement>('smooth'), art);
 const sound = new Sound(), table = new Ceremony(scene, sound), notes = new Notes(), keepsake = new Keepsake();
 const daily = new Ritual(table, notes, keepsake, scene, art, new Store(deviceStorage(), CARD_IDS), sound);
 const reading = new Reading(table, notes, keepsake, scene, sound, () => daily.back());

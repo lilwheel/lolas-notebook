@@ -72,15 +72,6 @@ export const gear = () => drawing(drawn(GEAR));
 /** The X that closes things. */
 export const cross = () => drawing(drawn(['#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#']));
 
-const SWITCH = ['################', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '################'];
-
-/** A switch: the knob sits right and gold when on, left and grey when off. */
-export function toggle(on: boolean): HTMLCanvasElement {
-  const ink = on ? C.gold : C.ash, pix = drawn(SWITCH, ink);
-  pix.rect(ink, on ? 9 : 2, 2, 5, 3);
-  return drawing(pix);
-}
-
 /** Keep an element's box on the grid, and return its size in grid pixels. */
 export function snapToGrid(box: HTMLElement): { w: number; h: number } {
   box.style.width = box.style.height = '';
